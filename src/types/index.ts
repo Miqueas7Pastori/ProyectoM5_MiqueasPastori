@@ -1,0 +1,50 @@
+export type UserRole = 'customer' | 'admin'
+
+export type OrderStatus = 'pending' | 'processing' | 'completed' | 'cancelled'
+
+export interface User {
+  uid: string
+  email: string
+  displayName: string
+  role: UserRole
+  createdAt: string
+}
+
+export interface Product {
+  id: string
+  name: string
+  description: string
+  price: number
+  category: string
+  imageUrl: string
+  stock: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CartItem {
+  productId: string
+  name: string
+  price: number
+  quantity: number
+}
+
+export interface Cart {
+  items: CartItem[]
+}
+
+export interface OrderItem {
+  productId: string
+  name: string
+  price: number
+  quantity: number
+}
+
+export interface Order {
+  id: string
+  userId: string
+  items: OrderItem[]
+  total: number
+  status: OrderStatus
+  createdAt: string
+}
