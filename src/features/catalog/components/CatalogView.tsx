@@ -1,33 +1,13 @@
-import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { Product } from '../../../types'
 import { formatPrice } from './formatPrice'
+import { ProductImage } from './ProductImage'
 
 type CatalogViewProps = {
   products: Product[]
   loading: boolean
   error: string | null
   emptyMessage?: string
-}
-
-function ProductImage({ name, imageUrl }: { name: string; imageUrl: string }) {
-  const [failed, setFailed] = useState(false)
-
-  if (!imageUrl || failed) {
-    return (
-      <div className="flex aspect-square items-center justify-center bg-stone-200 text-sm text-stone-500">
-        Sin foto
-      </div>
-    )
-  }
-
-  return (
-    <img
-      alt={name}
-      className="aspect-square w-full object-cover"
-      onError={() => setFailed(true)}
-      src={imageUrl}
-    />
-  )
 }
 
 export function CatalogView({
@@ -66,13 +46,18 @@ export function CatalogView({
   return (
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {products.map((product) => (
-        <li className="overflow-hidden rounded-2xl border border-stone-200 bg-white" key={product.id}>
-          <ProductImage imageUrl={product.imageUrl} name={product.name} />
-          <div className="flex flex-col gap-1 px-4 py-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-teal-800">{product.category}</p>
-            <h2 className="text-lg font-semibold">{product.name}</h2>
-            <p className="text-base text-stone-700">{formatPrice(product.price)}</p>
-          </div>
+        <li key={product.id}>
+          <Link
+            className="block overflow-hidden rounded-2xl border border-stone-200 bg-white"
+            to={`/producto/${product.id}`}
+          >
+            <ProductImage imageUrl={product.imageUrl} name={product.name} />
+            <div className="flex flex-col gap-1 px-4 py-3">
+              <p className="text-xs font-medium uppercase tracking-wide text-teal-800">{product.category}</p>
+              <h2 className="text-lg font-semibold">{product.name}</h2>
+              <p className="text-base text-stone-700">{formatPrice(product.price)}</p>
+            </div>
+          </Link>
         </li>
       ))}
     </ul>

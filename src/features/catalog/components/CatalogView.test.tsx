@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import type { Product } from '../../../types'
 import { CatalogView } from './CatalogView'
@@ -48,9 +49,14 @@ describe('CatalogView', () => {
   })
 
   it('muestra nombre, categoría, precio y el placeholder sin foto', () => {
-    render(<CatalogView error={null} loading={false} products={[mate]} />)
+    render(
+      <MemoryRouter>
+        <CatalogView error={null} loading={false} products={[mate]} />
+      </MemoryRouter>,
+    )
 
     expect(screen.getByRole('heading', { name: 'Mate calabaza' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Mate calabaza/ })).toHaveAttribute('href', '/producto/mate-1')
     expect(screen.getByText('Mates')).toBeInTheDocument()
     expect(screen.getByText(/15\.000/)).toBeInTheDocument()
     expect(screen.getByText('Sin foto')).toBeInTheDocument()

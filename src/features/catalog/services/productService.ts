@@ -2,6 +2,7 @@ import { FirebaseError } from 'firebase/app'
 import {
   collection,
   limit,
+  doc,
   onSnapshot,
   orderBy,
   query,
@@ -91,6 +92,38 @@ export function subscribeToProducts(
     (snapshot) => {
       const products = snapshot.docs.map((product) => toProduct(product.id, product.data()))
       onChange(products.sort(byName))
+    },
+    (error) => {
+      onError(toCatalogError(error))
+    },
+  )
+}
+
+export function subscribeToProduct(
+  productId: string,
+  onChange: (product: Product | null) => void,
+  onError: (message: string) => void,
+): Unsubscribe {
+  if (firebaseConfigError) {
+    onError('No se puede mostrar el producto hasta configurar Firebase.')
+    return () => {}
+  }
+
+  const id = productId.trim()
+  if (!id) {
+    onChange(null)
+    return () => {}
+  }
+
+  return onSnapshot(
+    doc(getFirestoreDb(), 'products', id),
+    (snapshot) => {
+      if (!snapshot.exists()) {
+        onChange(null)
+        return
+      }
+
+      onChange(toProduct(snapshot.id, snapshot.data()))
     },
     (error) => {
       onError(toCatalogError(error))
