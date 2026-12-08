@@ -1,4 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
+import { PanelPage } from '../features/admin/pages/PanelPage'
+import { RequireAdmin, RequireAuth } from '../features/auth/components/RequireAuth'
+import { AccountPage } from '../features/auth/pages/AccountPage'
 import { LoginPage } from '../features/auth/pages/LoginPage'
 import { RegisterPage } from '../features/auth/pages/RegisterPage'
 import { HomePage } from './HomePage'
@@ -11,6 +14,12 @@ export function AppRouter() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/registro" element={<RegisterPage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="/cuenta" element={<AccountPage />} />
+        </Route>
+        <Route element={<RequireAdmin />}>
+          <Route path="/panel" element={<PanelPage />} />
+        </Route>
       </Route>
     </Routes>
   )

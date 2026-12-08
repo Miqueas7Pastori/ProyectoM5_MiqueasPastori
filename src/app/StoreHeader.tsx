@@ -13,7 +13,18 @@ export function StoreHeader() {
         {loading ? (
           <p className="text-sm text-stone-500">Revisando sesión…</p>
         ) : user ? (
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+            <Link className="inline-flex h-11 items-center text-sm font-medium text-teal-800" to="/cuenta">
+              Cuenta
+            </Link>
+            {user.role === 'admin' ? (
+              <Link
+                className="inline-flex h-11 items-center rounded-full bg-teal-800 px-4 text-sm font-medium text-white"
+                to="/panel"
+              >
+                Panel
+              </Link>
+            ) : null}
             <p className="max-w-[40vw] truncate text-sm text-stone-700">
               {user.displayName || user.email}
             </p>
