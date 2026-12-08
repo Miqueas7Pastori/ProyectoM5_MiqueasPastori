@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Product } from '../../../types'
@@ -8,11 +8,19 @@ const productsApi = vi.hoisted(() => ({
   subscribe: vi.fn(),
 }))
 
+const repository = vi.hoisted(() => ({
+  remove: vi.fn(),
+}))
+
 vi.mock('../../catalog/services/productService', () => ({
   subscribeToAdminProducts: (
     onChange: (products: Product[]) => void,
     onError: (message: string) => void,
   ) => productsApi.subscribe(onChange, onError),
+}))
+
+vi.mock('../services/productRepository', () => ({
+  deleteProduct: (productId: string) => repository.remove(productId),
 }))
 
 const mate: Product = {
@@ -49,6 +57,8 @@ describe('productos del panel', () => {
   beforeEach(() => {
     productsApi.subscribe.mockReset()
     productsApi.subscribe.mockImplementation(() => () => {})
+    repository.remove.mockReset()
+    repository.remove.mockResolvedValue(undefined)
   })
 
   it('muestra la carga y el error sin tratarlos como lista vacía', () => {
@@ -109,7 +119,59 @@ describe('productos del panel', () => {
     const removeButtons = screen.getAllByRole('button', { name: 'Eliminar' })
     expect(removeButtons).toHaveLength(2)
     for (const button of removeButtons) {
-      expect(button).toBeDisabled()
+      expect(button).toBeEnabled()
     }
+  })
+
+  it('cancelar deja el producto en la lista', () => {
+    productsApi.subscribe.mockImplementation((onChange: (products: Product[]) => void) => {
+      onChange([mate, bombilla])
+      return () => {}
+    })
+
+    renderPage()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(repository.remove).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: 'Mate calabaza' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument()
+  })
+
+  it('confirmar borra y la lista espera el próximo snapshot', async () => {
+    let publish: (products: Product[]) => void = () => {}
+    productsApi.subscribe.mockImplementation((onChange: (products: Product[]) => void) => {
+      publish = onChange
+      onChange([mate, bombilla])
+      return () => {}
+    })
+    repository.remove.mockImplementation(async () => {
+      publish([bombilla])
+    })
+
+    renderPage()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: 'Mate calabaza' })).not.toBeInTheDocument()
+    })
+    expect(repository.remove).toHaveBeenCalledWith('mate-1')
+    expect(screen.getByRole('heading', { name: 'Bombilla de acero' })).toBeInTheDocument()
+  })
+
+  it('si Firestore rechaza el borrado, el producto sigue', async () => {
+    productsApi.subscribe.mockImplementation((onChange: (products: Product[]) => void) => {
+      onChange([mate])
+      return () => {}
+    })
+    repository.remove.mockRejectedValue(new Error('falló'))
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos eliminar el producto.')
+    expect(screen.getByRole('heading', { name: 'Mate calabaza' })).toBeInTheDocument()
   })
 })
