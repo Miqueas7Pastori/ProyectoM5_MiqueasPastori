@@ -36,7 +36,7 @@ type ProductRowProps = {
 function ProductRow({ product, confirming, deleting, onAsk, onCancel, onConfirm }: ProductRowProps) {
   return (
     <Card as="li" className="flex flex-col gap-2 px-4 py-3">
-      <h2 className="text-lg font-semibold">{product.name}</h2>
+      <h2 className="text-lg font-semibold break-words">{product.name}</h2>
       <p className="text-base text-stone-800">{formatPrice(product.price)}</p>
       <p className="text-base text-stone-700">{product.category}</p>
       <p className="text-base text-stone-700">Stock {product.stock}</p>
@@ -48,14 +48,14 @@ function ProductRow({ product, confirming, deleting, onAsk, onCancel, onConfirm 
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <button
-              className="h-11 rounded-lg bg-red-800 px-4 text-base font-medium text-white disabled:opacity-60"
+              className="h-11 w-full rounded-lg bg-red-800 px-4 text-base font-medium text-white disabled:opacity-60 sm:w-auto"
               disabled={deleting}
               onClick={onConfirm}
               type="button"
             >
               {deleting ? 'Eliminando…' : 'Sí, eliminar'}
             </button>
-            <Button className="px-4" disabled={deleting} onClick={onCancel} type="button" variant="secondary">
+            <Button className="w-full px-4 sm:w-auto" disabled={deleting} onClick={onCancel} type="button" variant="secondary">
               Cancelar
             </Button>
           </div>
@@ -63,12 +63,12 @@ function ProductRow({ product, confirming, deleting, onAsk, onCancel, onConfirm 
       ) : (
         <div className="flex flex-col gap-2 sm:flex-row">
           <Link
-            className="inline-flex h-11 items-center justify-center rounded-lg border border-stone-300 px-4 text-base font-medium text-stone-800"
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-stone-300 px-4 text-base font-medium text-stone-800 sm:w-auto"
             to={`/panel/productos/${product.id}/editar`}
           >
             Editar
           </Link>
-          <Button className="px-4" onClick={onAsk} type="button" variant="secondary">
+          <Button className="w-full px-4 sm:w-auto" onClick={onAsk} type="button" variant="secondary">
             Eliminar
           </Button>
         </div>
@@ -104,7 +104,7 @@ export function AdminProductsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-3xl font-semibold tracking-tight">Productos</h1>
         <Link
-          className="inline-flex h-11 items-center justify-center rounded-lg bg-teal-800 px-4 text-base font-medium text-white"
+          className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-teal-800 px-4 text-base font-medium text-white sm:w-auto"
           to="/panel/productos/nuevo"
         >
           Nuevo producto

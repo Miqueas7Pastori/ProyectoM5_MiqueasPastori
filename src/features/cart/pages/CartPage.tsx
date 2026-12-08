@@ -25,9 +25,9 @@ export function CartPage() {
           <ul className="flex flex-col gap-4">
             {items.map((item) => (
               <Card as="li" className="flex flex-col gap-3 p-4" key={item.productId}>
-                <h2 className="text-lg font-semibold">{item.name}</h2>
+                <h2 className="text-lg font-semibold break-words">{item.name}</h2>
                 <p className="text-base text-stone-700">{formatPrice(item.price)}</p>
-                <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor={`cantidad-${item.productId}`}>
+                <label className="flex min-w-0 flex-col gap-1 break-words text-sm font-medium text-stone-700" htmlFor={`cantidad-${item.productId}`}>
                   Cantidad de {item.name}
                   <input
                     className="h-11 w-24 rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900"
@@ -58,7 +58,7 @@ export function CartPage() {
           </ul>
           <p className="text-lg font-semibold">Total {formatPrice(total)}</p>
           <Link
-            className="inline-flex h-11 items-center justify-center rounded-lg bg-teal-800 text-base font-medium text-white"
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-teal-800 px-4 text-base font-medium text-white"
             to="/checkout"
           >
             Revisar compra

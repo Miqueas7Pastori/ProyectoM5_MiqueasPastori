@@ -136,14 +136,14 @@ export function AuthForm({ mode }: AuthFormProps) {
         {isRegister ? (
           <>
             ¿Ya tenés cuenta?{' '}
-            <Link className="font-medium text-teal-800" state={location.state} to="/login">
+            <Link className="inline-flex h-11 items-center font-medium text-teal-800" state={location.state} to="/login">
               Ingresar
             </Link>
           </>
         ) : (
           <>
             ¿No tenés cuenta?{' '}
-            <Link className="font-medium text-teal-800" state={location.state} to="/registro">
+            <Link className="inline-flex h-11 items-center font-medium text-teal-800" state={location.state} to="/registro">
               Crear cuenta
             </Link>
           </>

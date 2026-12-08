@@ -27,7 +27,7 @@ export function OrderPage() {
           <ul className="flex flex-col gap-3">
             {order.items.map((item) => (
               <Card as="li" className="px-4 py-3" key={item.productId}>
-                <h2 className="text-lg font-semibold">{item.name}</h2>
+                <h2 className="text-lg font-semibold break-words">{item.name}</h2>
                 <p className="text-base text-stone-700">Cantidad {item.quantity}</p>
                 <p className="text-base text-stone-700">{formatPrice(item.price)}</p>
               </Card>

@@ -89,7 +89,7 @@ export function ProductForm({ mode, productId, initial, imageUrl = '' }: Product
       <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor="product-description">
         Descripción
         <textarea
-          className="min-h-28 rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900"
+          className="min-h-28 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900"
           id="product-description"
           onChange={(event) => setDescription(event.target.value)}
           value={description}
@@ -116,7 +116,7 @@ export function ProductForm({ mode, productId, initial, imageUrl = '' }: Product
         Foto
         <input
           accept="image/jpeg,image/png,image/webp,image/gif"
-          className="block w-full text-base text-stone-900 file:mr-3 file:h-11 file:rounded-lg file:border-0 file:bg-stone-200 file:px-4 file:text-base file:font-medium"
+          className="block w-full min-w-0 max-w-full text-base text-stone-900 file:mr-3 file:h-11 file:rounded-lg file:border-0 file:bg-stone-200 file:px-4 file:text-base file:font-medium"
           id="product-image"
           onChange={(event) => {
             const next = event.target.files?.[0] ?? null

@@ -10,14 +10,14 @@ export function StoreLayout() {
       <StoreHeader />
       {configError ? (
         <p
-          className="mx-auto max-w-5xl px-4 pt-4 text-sm leading-relaxed text-amber-950"
+          className="mx-auto max-w-5xl break-words px-4 pt-4 text-sm leading-relaxed text-amber-950"
           role="status"
         >
           {configError}
         </p>
       ) : null}
       {profileError ? (
-        <p className="mx-auto max-w-5xl px-4 pt-4 text-sm leading-relaxed text-red-800" role="alert">
+        <p className="mx-auto max-w-5xl break-words px-4 pt-4 text-sm leading-relaxed text-red-800" role="alert">
           {profileError}
         </p>
       ) : null}

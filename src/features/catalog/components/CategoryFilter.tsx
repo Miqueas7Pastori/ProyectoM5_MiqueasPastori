@@ -10,7 +10,11 @@ export function CategoryFilter({ category, categories, onChange }: CategoryFilte
   const options = [ALL_CATEGORIES, ...categories.filter((item) => item !== ALL_CATEGORIES)]
 
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filtrar por categoría">
+    <div
+      className="flex w-full min-w-0 gap-2 overflow-x-auto pb-1"
+      role="group"
+      aria-label="Filtrar por categoría"
+    >
       {options.map((option) => {
         const selected = option === category
         const label = option === ALL_CATEGORIES ? 'Todas' : option

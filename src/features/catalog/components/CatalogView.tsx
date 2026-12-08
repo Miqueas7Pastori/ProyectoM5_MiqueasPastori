@@ -41,7 +41,7 @@ export function CatalogView({
             <ProductImage imageUrl={product.imageUrl} name={product.name} />
             <div className="flex flex-col gap-1 px-4 py-3">
               <p className="text-xs font-medium uppercase tracking-wide text-teal-800">{product.category}</p>
-              <h2 className="text-lg font-semibold">{product.name}</h2>
+              <h2 className="text-lg font-semibold break-words">{product.name}</h2>
               <p className="text-base text-stone-700">{formatPrice(product.price)}</p>
             </div>
           </Link>

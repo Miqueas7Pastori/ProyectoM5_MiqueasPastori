@@ -8,11 +8,11 @@ export function StoreHeader() {
 
   return (
     <header className="border-b border-stone-200 bg-white">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
-        <Link className="text-sm font-semibold tracking-wide text-stone-500" to="/">
+      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <Link className="inline-flex h-11 items-center text-sm font-semibold tracking-wide text-stone-500" to="/">
           Patagonix Tech
         </Link>
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             className="inline-flex h-11 items-center rounded-full border border-stone-300 px-4 text-sm font-medium"
             to="/carrito"
@@ -37,7 +37,7 @@ export function StoreHeader() {
                   Panel
                 </Link>
               ) : null}
-              <p className="max-w-[40vw] truncate text-sm text-stone-700">
+              <p className="max-w-full truncate text-sm text-stone-700 sm:max-w-[40vw]">
                 {user.displayName || user.email}
               </p>
               <button

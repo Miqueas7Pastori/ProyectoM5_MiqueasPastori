@@ -34,11 +34,11 @@ function OrderCard({
 }) {
   return (
     <Card as="li" className="flex flex-col gap-2 px-4 py-3">
-      <h2 className="text-lg font-semibold">Cliente {order.userId}</h2>
+      <h2 className="break-all text-lg font-semibold">Cliente {order.userId}</h2>
       <p className="text-base text-stone-800">{formatOrderDate(order.createdAt)}</p>
       <p className="text-base font-semibold text-stone-900">Total {formatPrice(order.total)}</p>
       <p className="text-base text-stone-700">{orderStatusLabel(order.status)}</p>
-      <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor={`order-status-${order.id}`}>
+      <label className="flex min-w-0 flex-col gap-1 break-all text-sm font-medium text-stone-700" htmlFor={`order-status-${order.id}`}>
         Cambiar estado de {order.id}
         <select
           className={selectClass}

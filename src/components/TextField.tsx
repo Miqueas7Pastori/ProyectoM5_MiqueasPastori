@@ -1,5 +1,5 @@
 export const controlClass =
-  'h-11 rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900'
+  'h-11 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900'
 
 type TextFieldProps = {
   id: string

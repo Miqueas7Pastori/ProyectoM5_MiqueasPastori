@@ -38,7 +38,7 @@ export function ProductPage() {
           <ProductImage imageUrl={product.imageUrl} name={product.name} />
           <div className="flex flex-col gap-2 px-4 pb-5">
             <p className="text-xs font-medium uppercase tracking-wide text-teal-800">{product.category}</p>
-            <h1 className="text-3xl font-semibold tracking-tight">{product.name}</h1>
+            <h1 className="text-3xl font-semibold tracking-tight break-words">{product.name}</h1>
             <p className="text-base text-stone-700">{formatPrice(product.price)}</p>
             <p className="text-base leading-relaxed text-stone-800">
               {product.description.trim() ? product.description : 'Sin descripción'}
