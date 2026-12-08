@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RequireAuth } from '../../auth/components/RequireAuth'
@@ -6,6 +6,7 @@ import { LoginPage } from '../../auth/pages/LoginPage'
 import { CartProvider } from '../../cart/context/CartContext'
 import { useCart } from '../../cart/hooks/useCart'
 import type { User } from '../../../types'
+import { PAYMENT_SIMULATION_MS } from '../simulatePayment'
 import { CheckoutPage } from './CheckoutPage'
 
 const auth = vi.hoisted(() => ({
@@ -23,6 +24,14 @@ const auth = vi.hoisted(() => ({
 
 vi.mock('../../auth/hooks/useAuth', () => ({
   useAuth: () => auth.state,
+}))
+
+const orders = vi.hoisted(() => ({
+  create: vi.fn<(order: unknown) => Promise<string>>(async () => 'order-1'),
+}))
+
+vi.mock('../services/orderRepository', () => ({
+  createOrder: (order: unknown) => orders.create(order),
 }))
 
 const customer: User = {
@@ -78,9 +87,17 @@ function renderCheckout(path: string | { pathname: string; state?: unknown } = '
   )
 }
 
+function fillRecipient() {
+  fireEvent.change(screen.getByLabelText('Nombre de quien recibe'), { target: { value: 'Ada' } })
+  fireEvent.change(screen.getByLabelText('Email o teléfono'), { target: { value: 'ada@patagonix.test' } })
+}
+
 describe('revisión de la compra', () => {
   beforeEach(() => {
     auth.state.user = null
+    orders.create.mockReset()
+    orders.create.mockResolvedValue('order-1')
+    vi.useRealTimers()
   })
 
   it('sin sesión manda al login y no deja confirmar', () => {
@@ -88,7 +105,7 @@ describe('revisión de la compra', () => {
 
     expect(screen.getByRole('heading', { name: 'Ingresar' })).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Ingresá para revisar la compra.')
-    expect(screen.queryByRole('button', { name: 'Siguiente paso' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Confirmar compra' })).not.toBeInTheDocument()
   })
 
   it('con sesión vuelve al checkout', () => {
@@ -106,7 +123,7 @@ describe('revisión de la compra', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('No hay productos para confirmar.')
     expect(screen.getByRole('link', { name: 'Ir al catálogo' })).toHaveAttribute('href', '/')
-    expect(screen.queryByRole('button', { name: 'Siguiente paso' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Confirmar compra' })).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Nombre de quien recibe')).not.toBeInTheDocument()
   })
 
@@ -120,24 +137,69 @@ describe('revisión de la compra', () => {
     expect(screen.getByText(/Total/)).toHaveTextContent(/15\.000/)
     expect(screen.queryByLabelText(/tarjeta/i)).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Siguiente paso' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar compra' }))
 
     expect(screen.getByText('Ingresá el nombre de quien recibe.')).toBeInTheDocument()
     expect(screen.getByText('Ingresá un email o un teléfono.')).toBeInTheDocument()
-    expect(screen.queryByText(/siguiente paso\./i)).not.toBeInTheDocument()
+    expect(orders.create).not.toHaveBeenCalled()
 
     fireEvent.change(screen.getByLabelText('Nombre de quien recibe'), { target: { value: 'Ada' } })
     fireEvent.change(screen.getByLabelText('Email o teléfono'), { target: { value: 'hola' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Siguiente paso' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar compra' }))
 
     expect(screen.getByText('El contacto tiene que ser un email o un teléfono.')).toBeInTheDocument()
+    expect(orders.create).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: 'Mate calabaza' })).toBeInTheDocument()
+  })
 
-    fireEvent.change(screen.getByLabelText('Email o teléfono'), { target: { value: 'ada@patagonix.test' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Siguiente paso' }))
+  it('escribe la orden pendiente y después vacía el carrito', async () => {
+    vi.useFakeTimers()
+    auth.state.user = customer
+    renderCheckout()
+    fireEvent.click(screen.getByRole('button', { name: 'Sumar mate' }))
+    fillRecipient()
 
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Los datos están listos. La confirmación del pedido llega en el siguiente paso.',
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar compra' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent('Procesando el pago…')
+    expect(orders.create).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Procesando…' })).toBeDisabled()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(PAYMENT_SIMULATION_MS)
+    })
+
+    expect(orders.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 'customer-1',
+        status: 'pending',
+        total: 15000,
+        items: [{ productId: 'mate-1', name: 'Mate calabaza', price: 15000, quantity: 1 }],
+      }),
     )
-    expect(screen.queryByText(/pedido creado/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Pago simulado. El pedido quedó pendiente.')
+    expect(screen.getByText('El carrito quedó vacío.')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Mate calabaza' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Confirmar compra' })).not.toBeInTheDocument()
+  })
+
+  it('si la orden no se escribe, el carrito sigue y se ve el error', async () => {
+    vi.useFakeTimers()
+    orders.create.mockRejectedValue(new Error('permission-denied'))
+    auth.state.user = customer
+    renderCheckout()
+    fireEvent.click(screen.getByRole('button', { name: 'Sumar mate' }))
+    fillRecipient()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar compra' }))
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(PAYMENT_SIMULATION_MS)
+    })
+
+    expect(screen.getByRole('alert')).toHaveTextContent('No pudimos registrar el pedido. El carrito sigue igual.')
+    expect(screen.getByRole('heading', { name: 'Mate calabaza' })).toBeInTheDocument()
+    expect(screen.getByText(/Total/)).toHaveTextContent(/15\.000/)
+    expect(screen.getByRole('button', { name: 'Confirmar compra' })).toBeEnabled()
   })
 })

@@ -130,4 +130,20 @@ describe('persistencia del carrito', () => {
 
     expect(result.current.items).toEqual([bombilla])
   })
+
+  it('al vaciar guarda el carrito vacío de esa cuenta', () => {
+    auth.uid = 'ada'
+    carts.byUid.ada = [mate]
+
+    const { result } = renderHook(() => useCart(), { wrapper })
+
+    expect(result.current.items).toEqual([mate])
+
+    act(() => {
+      result.current.clear()
+    })
+
+    expect(result.current.items).toEqual([])
+    expect(carts.byUid.ada).toEqual([])
+  })
 })
