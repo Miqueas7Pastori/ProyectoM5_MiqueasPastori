@@ -1,0 +1,97 @@
+import { act, render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Product } from '../../../types'
+import { AdminProductsPage } from './AdminProductsPage'
+
+const productsApi = vi.hoisted(() => ({
+  subscribe: vi.fn(),
+}))
+
+vi.mock('../../catalog/services/productService', () => ({
+  subscribeToAdminProducts: (
+    onChange: (products: Product[]) => void,
+    onError: (message: string) => void,
+  ) => productsApi.subscribe(onChange, onError),
+}))
+
+const mate: Product = {
+  id: 'mate-1',
+  name: 'Mate calabaza',
+  description: 'Mate de calabaza curada',
+  price: 15000,
+  category: 'Mates',
+  imageUrl: 'https://cdn.example/mate.jpg',
+  stock: 4,
+  createdAt: '2026-12-07T00:00:00.000Z',
+  updatedAt: '2026-12-07T00:00:00.000Z',
+}
+
+const bombilla: Product = {
+  ...mate,
+  id: 'bombilla-1',
+  name: 'Bombilla de acero',
+  price: 8000,
+  category: 'Bombillas',
+  imageUrl: '   ',
+  stock: 0,
+}
+
+describe('productos del panel', () => {
+  beforeEach(() => {
+    productsApi.subscribe.mockReset()
+    productsApi.subscribe.mockImplementation(() => () => {})
+  })
+
+  it('muestra la carga y el error sin tratarlos como lista vacía', () => {
+    render(<AdminProductsPage />)
+
+    expect(screen.getByText('Cargando productos…')).toBeInTheDocument()
+    expect(screen.queryByText('Todavía no hay productos para administrar.')).not.toBeInTheDocument()
+
+    const onError = productsApi.subscribe.mock.calls[0][1] as (message: string) => void
+    act(() => {
+      onError('No pudimos leer los productos.')
+    })
+
+    expect(screen.getByRole('alert')).toHaveTextContent('No pudimos leer los productos.')
+    expect(screen.queryByText('Todavía no hay productos para administrar.')).not.toBeInTheDocument()
+  })
+
+  it('avisa cuando no hay productos', () => {
+    productsApi.subscribe.mockImplementation((onChange: (products: Product[]) => void) => {
+      onChange([])
+      return () => {}
+    })
+
+    render(<AdminProductsPage />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('Todavía no hay productos para administrar.')
+  })
+
+  it('lista nombre, precio, categoría, stock e imagen, con las acciones quietas', () => {
+    productsApi.subscribe.mockImplementation((onChange: (products: Product[]) => void) => {
+      onChange([mate, bombilla])
+      return () => {}
+    })
+
+    render(<AdminProductsPage />)
+
+    expect(screen.getByRole('heading', { name: 'Mate calabaza' })).toBeInTheDocument()
+    expect(screen.getByText(/15\.000/)).toBeInTheDocument()
+    expect(screen.getByText('Mates')).toBeInTheDocument()
+    expect(screen.getByText('Stock 4')).toBeInTheDocument()
+    expect(screen.getByText('Con imagen')).toBeInTheDocument()
+
+    expect(screen.getByRole('heading', { name: 'Bombilla de acero' })).toBeInTheDocument()
+    expect(screen.getByText(/8\.000/)).toBeInTheDocument()
+    expect(screen.getByText('Bombillas')).toBeInTheDocument()
+    expect(screen.getByText('Stock 0')).toBeInTheDocument()
+    expect(screen.getByText('Sin imagen')).toBeInTheDocument()
+
+    expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: 'Eliminar' })).toHaveLength(2)
+    for (const button of screen.getAllByRole('button')) {
+      expect(button).toBeDisabled()
+    }
+  })
+})

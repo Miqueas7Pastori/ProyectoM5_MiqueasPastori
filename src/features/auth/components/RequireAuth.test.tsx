@@ -87,7 +87,6 @@ describe('rutas protegidas', () => {
 
     expect(screen.getByText('Panel de administración')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Productos' })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Todavía no hay productos para administrar.')
     expect(screen.queryByRole('link', { name: /carrito/i })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('link', { name: 'Órdenes' }))

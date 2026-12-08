@@ -42,6 +42,10 @@ export function productQueryConstraints(category: string): QueryConstraint[] {
   return constraints
 }
 
+export function adminProductQueryConstraints(): QueryConstraint[] {
+  return [orderBy('name')]
+}
+
 export function toProduct(id: string, data: DocumentData): Product {
   return {
     id,
@@ -86,6 +90,29 @@ export function subscribeToProducts(
     collection(getFirestoreDb(), 'products'),
     ...productQueryConstraints(category),
   )
+
+  return onSnapshot(
+    productsQuery,
+    (snapshot) => {
+      const products = snapshot.docs.map((product) => toProduct(product.id, product.data()))
+      onChange(products.sort(byName))
+    },
+    (error) => {
+      onError(toCatalogError(error))
+    },
+  )
+}
+
+export function subscribeToAdminProducts(
+  onChange: (products: Product[]) => void,
+  onError: (message: string) => void,
+): Unsubscribe {
+  if (firebaseConfigError) {
+    onError('No se puede mostrar el catálogo hasta configurar Firebase.')
+    return () => {}
+  }
+
+  const productsQuery = query(collection(getFirestoreDb(), 'products'), ...adminProductQueryConstraints())
 
   return onSnapshot(
     productsQuery,

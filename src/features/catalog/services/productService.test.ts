@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ALL_CATEGORIES, categoryFilterOf, productQueryConstraints } from './productService'
+import { ALL_CATEGORIES, adminProductQueryConstraints, categoryFilterOf, productQueryConstraints } from './productService'
 
 describe('categoryFilterOf', () => {
   it('no filtra cuando la opción es todas', () => {
@@ -28,5 +28,15 @@ describe('productQueryConstraints', () => {
 
     expect(kinds[0]).toBe('where')
     expect(kinds).not.toContain('orderBy')
+  })
+})
+
+describe('adminProductQueryConstraints', () => {
+  it('pide el catálogo completo, sin filtro ni tope de la tienda', () => {
+    const kinds = adminProductQueryConstraints().map((constraint) => constraint.type)
+
+    expect(kinds).toEqual(['orderBy'])
+    expect(kinds).not.toContain('where')
+    expect(kinds).not.toContain('limit')
   })
 })
