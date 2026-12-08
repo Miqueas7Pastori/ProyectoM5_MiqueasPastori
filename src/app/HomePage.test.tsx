@@ -5,6 +5,19 @@ import { CartProvider } from '../features/cart/context/CartContext'
 import type { Product } from '../types'
 import { HomePage } from './HomePage'
 
+vi.mock('../features/auth/hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: null,
+    loading: false,
+    configError: null,
+    profileError: null,
+    register: vi.fn(),
+    login: vi.fn(),
+    loginWithGoogle: vi.fn(),
+    logout: vi.fn(),
+  }),
+}))
+
 const mate: Product = {
   id: 'mate-1',
   name: 'Mate calabaza',

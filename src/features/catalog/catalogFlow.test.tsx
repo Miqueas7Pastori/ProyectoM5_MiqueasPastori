@@ -5,6 +5,19 @@ import { HomePage } from '../../app/HomePage'
 import { CartProvider } from '../cart/context/CartContext'
 import { ProductPage } from './pages/ProductPage'
 
+vi.mock('../auth/hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: null,
+    loading: false,
+    configError: null,
+    profileError: null,
+    register: vi.fn(),
+    login: vi.fn(),
+    loginWithGoogle: vi.fn(),
+    logout: vi.fn(),
+  }),
+}))
+
 type CatalogDoc = {
   id: string
   data: Record<string, unknown>

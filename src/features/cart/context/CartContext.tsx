@@ -1,6 +1,7 @@
 import { createContext, useCallback, useMemo, useReducer, type ReactNode } from 'react'
 import type { CartItem } from '../../../types'
 import { cartReducer, cartTotal } from '../cartReducer'
+import { useCartPersistence } from '../hooks/useCartPersistence'
 
 type CartContextValue = {
   items: CartItem[]
@@ -21,6 +22,7 @@ type CartProviderProps = {
 
 export function CartProvider({ children }: CartProviderProps) {
   const [cart, dispatch] = useReducer(cartReducer, { items: [], notice: null })
+  useCartPersistence(cart, dispatch)
 
   const addItem = useCallback((item: CartItem) => {
     dispatch({ type: 'add', item })

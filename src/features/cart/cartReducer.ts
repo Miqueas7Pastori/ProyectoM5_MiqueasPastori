@@ -5,6 +5,7 @@ export type CartAction =
   | { type: 'remove'; productId: string }
   | { type: 'setQuantity'; productId: string; quantity: number }
   | { type: 'clear' }
+  | { type: 'hydrate'; items: CartItem[] }
 
 function lineCents(item: CartItem): number {
   return Math.round(item.price * 100) * item.quantity
@@ -110,6 +111,8 @@ export function cartReducer(state: Cart, action: CartAction): Cart {
     }
     case 'clear':
       return state.items.length === 0 ? state : accept([])
+    case 'hydrate':
+      return accept(action.items.map((item) => withQuantity(item, item.quantity)))
     default: {
       const unreachable: never = action
       return unreachable

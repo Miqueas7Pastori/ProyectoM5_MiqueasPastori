@@ -1,7 +1,20 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { CartProvider } from '../../cart/context/CartContext'
+
+vi.mock('../../auth/hooks/useAuth', () => ({
+  useAuth: () => ({
+    user: null,
+    loading: false,
+    configError: null,
+    profileError: null,
+    register: vi.fn(),
+    login: vi.fn(),
+    loginWithGoogle: vi.fn(),
+    logout: vi.fn(),
+  }),
+}))
 import type { Product } from '../../../types'
 import { CatalogView } from './CatalogView'
 
