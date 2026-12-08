@@ -1,0 +1,96 @@
+import { FirebaseError } from 'firebase/app'
+import { collection, onSnapshot, query, type DocumentData, type Unsubscribe } from 'firebase/firestore'
+import { firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
+import type { Order, OrderItem, OrderStatus } from '../../../types'
+import { ORDERS_DATE_INDEX_NOTE, ordersByDate, userOrdersQueryConstraints } from '../orderQuery'
+
+const orderStatuses: OrderStatus[] = ['pending', 'processing', 'completed', 'cancelled']
+
+function isOrderStatus(value: unknown): value is OrderStatus {
+  return orderStatuses.includes(value as OrderStatus)
+}
+
+function toOrderItem(value: unknown): OrderItem | null {
+  if (!value || typeof value !== 'object') {
+    return null
+  }
+
+  const item = value as Record<string, unknown>
+  if (typeof item.productId !== 'string' || typeof item.name !== 'string') {
+    return null
+  }
+
+  return {
+    productId: item.productId,
+    name: item.name,
+    price: typeof item.price === 'number' ? item.price : 0,
+    quantity: typeof item.quantity === 'number' ? item.quantity : 0,
+  }
+}
+
+export function toOrder(id: string, data: DocumentData): Order {
+  const items = Array.isArray(data.items) ? data.items.flatMap((item) => {
+    const orderItem = toOrderItem(item)
+    return orderItem ? [orderItem] : []
+  }) : []
+
+  return {
+    id,
+    userId: typeof data.userId === 'string' ? data.userId : '',
+    items,
+    total: typeof data.total === 'number' ? data.total : 0,
+    status: isOrderStatus(data.status) ? data.status : 'pending',
+    createdAt: typeof data.createdAt === 'string' ? data.createdAt : '',
+  }
+}
+
+function toOrdersError(error: unknown): string {
+  if (error instanceof FirebaseError && error.code === 'permission-denied') {
+    return 'No pudimos leer tus órdenes.'
+  }
+
+  if (error instanceof FirebaseError && error.code === 'failed-precondition') {
+    return `Firestore pide un índice para esta consulta. ${error.message} ${ORDERS_DATE_INDEX_NOTE}`
+  }
+
+  if (error instanceof Error && error.message) {
+    return error.message
+  }
+
+  return 'No pudimos cargar tus órdenes.'
+}
+
+export function subscribeToUserOrders(
+  userId: string,
+  onChange: (orders: Order[]) => void,
+  onError: (message: string) => void,
+): Unsubscribe {
+  if (firebaseConfigError) {
+    onError('No se pueden mostrar las órdenes hasta configurar Firebase.')
+    return () => {}
+  }
+
+  const uid = userId.trim()
+  if (!uid) {
+    onChange([])
+    return () => {}
+  }
+
+  let database: ReturnType<typeof getFirestoreDb>
+  try {
+    database = getFirestoreDb()
+  } catch (error) {
+    onError(toOrdersError(error))
+    return () => {}
+  }
+
+  return onSnapshot(
+    query(collection(database, 'orders'), ...userOrdersQueryConstraints(uid)),
+    (snapshot) => {
+      onChange(ordersByDate(snapshot.docs.map((order) => toOrder(order.id, order.data()))))
+    },
+    (error) => {
+      onError(toOrdersError(error))
+    },
+  )
+}

@@ -23,6 +23,9 @@ export function StoreHeader() {
             <p className="text-sm text-stone-500">Revisando sesión…</p>
           ) : user ? (
             <>
+              <Link className="inline-flex h-11 items-center text-sm font-medium text-teal-800" to="/ordenes">
+                Mis órdenes
+              </Link>
               <Link className="inline-flex h-11 items-center text-sm font-medium text-teal-800" to="/cuenta">
                 Cuenta
               </Link>

@@ -7,6 +7,7 @@ import { RegisterPage } from '../features/auth/pages/RegisterPage'
 import { CartPage } from '../features/cart/pages/CartPage'
 import { ProductPage } from '../features/catalog/pages/ProductPage'
 import { CheckoutPage } from '../features/orders/pages/CheckoutPage'
+import { OrdersPage } from '../features/orders/pages/OrdersPage'
 import { HomePage } from './HomePage'
 import { StoreLayout } from './StoreLayout'
 
@@ -24,6 +25,9 @@ export function AppRouter() {
         </Route>
         <Route element={<RequireAuth notice="Ingresá para revisar la compra." />}>
           <Route path="/checkout" element={<CheckoutPage />} />
+        </Route>
+        <Route element={<RequireAuth notice="Ingresá para ver tus órdenes." />}>
+          <Route path="/ordenes" element={<OrdersPage />} />
         </Route>
         <Route element={<RequireAdmin />}>
           <Route path="/panel" element={<PanelPage />} />

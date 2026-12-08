@@ -62,6 +62,9 @@ export function CheckoutPage() {
             Pago simulado. El pedido quedó pendiente.
           </p>
           <p className="text-base text-stone-600">El carrito quedó vacío.</p>
+          <Link className="inline-flex h-11 items-center text-base font-medium text-teal-800" to="/ordenes">
+            Ver mis órdenes
+          </Link>
           <Link className="inline-flex h-11 items-center text-base font-medium text-teal-800" to="/">
             Ir al catálogo
           </Link>
