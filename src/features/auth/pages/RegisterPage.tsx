@@ -1,12 +1,15 @@
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { AuthForm } from '../components/AuthForm'
 import { useAuth } from '../hooks/useAuth'
+import { readReturnPath } from '../readReturnPath'
 
 export function RegisterPage() {
+  const location = useLocation()
   const { user, loading } = useAuth()
+  const returnPath = readReturnPath(location.state) ?? '/'
 
   if (!loading && user) {
-    return <Navigate replace to="/" />
+    return <Navigate replace to={returnPath} />
   }
 
   return (

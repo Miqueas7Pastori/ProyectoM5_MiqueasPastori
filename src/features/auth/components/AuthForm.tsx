@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { toAuthErrorMessage } from '../services/authErrors'
 import {
@@ -8,6 +8,7 @@ import {
   type AuthFieldErrors,
   type AuthFormMode,
 } from '../services/validateAuthForm'
+import { readReturnPath } from '../readReturnPath'
 
 type AuthFormProps = {
   mode: AuthFormMode
@@ -15,6 +16,8 @@ type AuthFormProps = {
 
 export function AuthForm({ mode }: AuthFormProps) {
   const navigate = useNavigate()
+  const location = useLocation()
+  const returnPath = readReturnPath(location.state) ?? '/'
   const { login, register, loginWithGoogle, configError } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -54,7 +57,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       } else {
         await login(email.trim(), password)
       }
-      navigate('/')
+      navigate(returnPath)
     } catch (error) {
       setFormError(toAuthErrorMessage(error))
     } finally {
@@ -74,7 +77,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
     try {
       await loginWithGoogle()
-      navigate('/')
+      navigate(returnPath)
     } catch (error) {
       setFormError(toAuthErrorMessage(error))
     } finally {
@@ -153,14 +156,14 @@ export function AuthForm({ mode }: AuthFormProps) {
         {isRegister ? (
           <>
             ¿Ya tenés cuenta?{' '}
-            <Link className="font-medium text-teal-800" to="/login">
+            <Link className="font-medium text-teal-800" state={location.state} to="/login">
               Ingresar
             </Link>
           </>
         ) : (
           <>
             ¿No tenés cuenta?{' '}
-            <Link className="font-medium text-teal-800" to="/registro">
+            <Link className="font-medium text-teal-800" state={location.state} to="/registro">
               Crear cuenta
             </Link>
           </>

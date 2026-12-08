@@ -56,6 +56,12 @@ export function CartPage() {
             ))}
           </ul>
           <p className="text-lg font-semibold">Total {formatPrice(total)}</p>
+          <Link
+            className="inline-flex h-11 items-center justify-center rounded-lg bg-teal-800 text-base font-medium text-white"
+            to="/checkout"
+          >
+            Revisar compra
+          </Link>
         </>
       )}
     </main>
