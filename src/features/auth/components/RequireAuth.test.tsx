@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../../app/App'
@@ -65,21 +65,43 @@ describe('rutas protegidas', () => {
     expect(screen.queryByRole('heading', { name: 'Panel' })).not.toBeInTheDocument()
   })
 
-  it('un customer que escribe /panel vuelve a la tienda y no ve el panel', () => {
+  it('un customer no entra al panel ni a sus secciones', () => {
     auth.state = { ...auth.state, user: customer }
-    renderAt('/panel')
+    const view = renderAt('/panel/productos')
 
     expect(screen.getByRole('heading', { name: /tienda patagonix/i })).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('El panel es solo para administración.')
-    expect(screen.queryByRole('heading', { name: 'Panel' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Productos' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Panel' })).not.toBeInTheDocument()
+
+    view.unmount()
+    renderAt('/panel/ordenes')
+
+    expect(screen.getByRole('heading', { name: /tienda patagonix/i })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Órdenes' })).not.toBeInTheDocument()
   })
 
-  it('un admin que entra a /panel ve el placeholder', () => {
+  it('un admin recorre productos y órdenes sin el header de la tienda', () => {
     auth.state = { ...auth.state, user: admin }
     renderAt('/panel')
 
-    expect(screen.getByRole('heading', { name: 'Panel' })).toBeInTheDocument()
+    expect(screen.getByText('Panel de administración')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Productos' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Todavía no hay productos para administrar.')
+    expect(screen.queryByRole('link', { name: /carrito/i })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Órdenes' }))
+
+    expect(screen.getByRole('heading', { name: 'Órdenes' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Todavía no hay órdenes para administrar.')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Salir' }))
+    expect(auth.state.logout).toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Volver a la tienda' }))
+
+    expect(screen.getByRole('heading', { name: /tienda patagonix/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Panel' })).toBeInTheDocument()
   })
 
   it('una ruta de sesión manda al login si no hay usuario', () => {
