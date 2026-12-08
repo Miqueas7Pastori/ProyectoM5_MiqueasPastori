@@ -2,7 +2,7 @@ import { FirebaseError } from 'firebase/app'
 import { collection, doc, onSnapshot, query, type DocumentData, type Unsubscribe } from 'firebase/firestore'
 import { firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
 import type { Order, OrderItem, OrderStatus } from '../../../types'
-import { ORDERS_DATE_INDEX_NOTE, adminOrdersQueryConstraints, ordersByDate, userOrdersQueryConstraints, type OrderStatusFilter } from '../orderQuery'
+import { adminOrdersQueryConstraints, ordersByDate, userOrdersQueryConstraints, type OrderStatusFilter } from '../orderQuery'
 
 const orderStatuses: OrderStatus[] = ['pending', 'processing', 'completed', 'cancelled']
 
@@ -45,19 +45,19 @@ export function toOrder(id: string, data: DocumentData): Order {
 }
 
 function toOrdersError(error: unknown): string {
+  if (error instanceof Error && error.message.includes('Firebase no está configurado')) {
+    return 'No se pueden mostrar las órdenes hasta configurar Firebase.'
+  }
+
   if (error instanceof FirebaseError && error.code === 'permission-denied') {
     return 'No pudimos leer tus órdenes.'
   }
 
-  if (error instanceof FirebaseError && error.code === 'failed-precondition') {
-    return `Firestore pide un índice para esta consulta. ${error.message} ${ORDERS_DATE_INDEX_NOTE}`
+  if (error instanceof FirebaseError && (error.code === 'unavailable' || error.code === 'deadline-exceeded')) {
+    return 'No pudimos leer tus órdenes. Revisá tu conexión.'
   }
 
-  if (error instanceof Error && error.message) {
-    return error.message
-  }
-
-  return 'No pudimos cargar tus órdenes.'
+  return 'No pudimos leer tus órdenes.'
 }
 
 export function subscribeToUserOrders(
@@ -96,19 +96,19 @@ export function subscribeToUserOrders(
 }
 
 function toAdminOrdersError(error: unknown): string {
+  if (error instanceof Error && error.message.includes('Firebase no está configurado')) {
+    return 'No se pueden mostrar las órdenes hasta configurar Firebase.'
+  }
+
   if (error instanceof FirebaseError && error.code === 'permission-denied') {
     return 'No pudimos leer las órdenes. Solo administración puede verlas todas.'
   }
 
-  if (error instanceof FirebaseError && error.code === 'failed-precondition') {
-    return `Firestore pide un índice para esta consulta. ${error.message} ${ORDERS_DATE_INDEX_NOTE}`
+  if (error instanceof FirebaseError && (error.code === 'unavailable' || error.code === 'deadline-exceeded')) {
+    return 'No pudimos leer las órdenes. Revisá tu conexión.'
   }
 
-  if (error instanceof Error && error.message) {
-    return error.message
-  }
-
-  return 'No pudimos cargar las órdenes.'
+  return 'No pudimos leer las órdenes.'
 }
 
 export function subscribeToAdminOrders(
@@ -175,12 +175,12 @@ export function subscribeToOrder(
       onChange(toOrder(snapshot.id, snapshot.data()))
     },
     (error) => {
-      if (error instanceof FirebaseError && error.code === 'permission-denied') {
-        onError('No pudimos abrir esa orden.')
+      if (error instanceof FirebaseError && (error.code === 'unavailable' || error.code === 'deadline-exceeded')) {
+        onError('No pudimos abrir esa orden. Revisá tu conexión.')
         return
       }
 
-      onError(toOrdersError(error))
+      onError('No pudimos abrir esa orden.')
     },
   )
 }

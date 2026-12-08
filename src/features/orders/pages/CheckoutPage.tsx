@@ -2,7 +2,9 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '../../../components/Button'
 import { Card } from '../../../components/Card'
+import { EmptyState } from '../../../components/EmptyState'
 import { ErrorMessage } from '../../../components/ErrorMessage'
+import { LoadingState } from '../../../components/LoadingState'
 import { TextField } from '../../../components/TextField'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { formatPrice } from '../../catalog/components/formatPrice'
@@ -81,14 +83,12 @@ export function CheckoutPage() {
     return (
       <main className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-8">
         <h1 className="text-3xl font-semibold tracking-tight">Revisar compra</h1>
-        <div className="flex flex-col items-start gap-3 rounded-lg bg-white px-4 py-8">
-          <p className="text-base text-stone-600" role="status">
-            No hay productos para confirmar.
-          </p>
+        <EmptyState>
+          <p>No hay productos para confirmar.</p>
           <Link className="inline-flex h-11 items-center text-base font-medium text-teal-800" to="/">
             Ir al catálogo
           </Link>
-        </div>
+        </EmptyState>
       </main>
     )
   }
@@ -128,11 +128,7 @@ export function CheckoutPage() {
           onChange={setContact}
           value={contact}
         />
-        {processing ? (
-          <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm leading-relaxed text-teal-950" role="status">
-            Procesando el pago…
-          </p>
-        ) : null}
+        {processing ? <LoadingState>Procesando el pago…</LoadingState> : null}
         {formError ? <ErrorMessage>{formError}</ErrorMessage> : null}
         <Button disabled={processing} type="submit">
           {processing ? 'Procesando…' : 'Confirmar compra'}

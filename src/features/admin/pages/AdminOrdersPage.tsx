@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Card } from '../../../components/Card'
-import { controlClass } from '../../../components/TextField'
+import { EmptyState } from '../../../components/EmptyState'
 import { ErrorMessage } from '../../../components/ErrorMessage'
+import { LoadingState } from '../../../components/LoadingState'
+import { controlClass } from '../../../components/TextField'
 import { formatPrice } from '../../catalog/components/formatPrice'
 import type { Order, OrderStatus } from '../../../types'
 import { formatOrderDate } from '../../orders/formatOrderDate'
@@ -99,14 +101,10 @@ export function AdminOrdersPage() {
           ))}
         </select>
       </label>
-      {loading ? <p className="text-base text-stone-600">Cargando órdenes…</p> : null}
+      {loading ? <LoadingState>Cargando órdenes…</LoadingState> : null}
       {error ? <ErrorMessage>{error}</ErrorMessage> : null}
       {statusError ? <ErrorMessage>{statusError}</ErrorMessage> : null}
-      {!loading && !error && orders.length === 0 ? (
-        <p className="rounded-lg bg-white px-4 py-8 text-base text-stone-600" role="status">
-          {emptyMessage(status)}
-        </p>
-      ) : null}
+      {!loading && !error && orders.length === 0 ? <EmptyState>{emptyMessage(status)}</EmptyState> : null}
       {!loading && !error && orders.length > 0 ? (
         <ul className="flex flex-col gap-3">
           {orders.map((order) => (

@@ -1,5 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
+import { EmptyState } from '../../../components/EmptyState'
 import { ErrorMessage } from '../../../components/ErrorMessage'
+import { LoadingState } from '../../../components/LoadingState'
 import { useProduct } from '../../catalog/hooks/useProduct'
 import { ProductForm } from '../components/ProductForm'
 
@@ -13,15 +15,9 @@ export function ProductEditPage() {
         Volver al listado
       </Link>
       <h1 className="text-3xl font-semibold tracking-tight">Editar producto</h1>
-      {loading ? <p className="text-base text-stone-600">Cargando el producto…</p> : null}
-      {error ? (
-        <ErrorMessage>{error}</ErrorMessage>
-      ) : null}
-      {!loading && !error && !product ? (
-        <p className="rounded-lg bg-white px-4 py-8 text-base text-stone-600" role="status">
-          No encontramos ese producto.
-        </p>
-      ) : null}
+      {loading ? <LoadingState>Cargando el producto…</LoadingState> : null}
+      {error ? <ErrorMessage>{error}</ErrorMessage> : null}
+      {!loading && !error && !product ? <EmptyState>No encontramos ese producto.</EmptyState> : null}
       {!loading && !error && product ? (
         <ProductForm
           imageUrl={product.imageUrl}

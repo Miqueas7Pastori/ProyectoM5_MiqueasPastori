@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { Card } from '../../../components/Card'
+import { EmptyState } from '../../../components/EmptyState'
 import { ErrorMessage } from '../../../components/ErrorMessage'
+import { LoadingState } from '../../../components/LoadingState'
 import { AddToCartButton } from '../../cart/components/AddToCartButton'
 import type { Product } from '../../../types'
 import { formatPrice } from './formatPrice'
@@ -20,28 +22,15 @@ export function CatalogView({
   emptyMessage = 'Todavía no hay productos en la tienda.',
 }: CatalogViewProps) {
   if (loading) {
-    return (
-      <div aria-busy="true" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <p className="sr-only">Cargando productos…</p>
-        {['uno', 'dos', 'tres', 'cuatro'].map((item) => (
-          <div className="h-64 animate-pulse rounded-2xl bg-stone-200" key={item} />
-        ))}
-      </div>
-    )
+    return <LoadingState>Cargando productos…</LoadingState>
   }
 
   if (error) {
-    return (
-      <ErrorMessage>{error}</ErrorMessage>
-    )
+    return <ErrorMessage>{error}</ErrorMessage>
   }
 
   if (products.length === 0) {
-    return (
-      <p className="rounded-lg bg-white px-4 py-8 text-base text-stone-600" role="status">
-        {emptyMessage}
-      </p>
-    )
+    return <EmptyState>{emptyMessage}</EmptyState>
   }
 
   return (

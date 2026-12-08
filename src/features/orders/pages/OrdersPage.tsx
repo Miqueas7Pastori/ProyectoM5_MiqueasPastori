@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { cardClass } from '../../../components/Card'
+import { EmptyState } from '../../../components/EmptyState'
 import { ErrorMessage } from '../../../components/ErrorMessage'
+import { LoadingState } from '../../../components/LoadingState'
 import { formatPrice } from '../../catalog/components/formatPrice'
 import { formatOrderDate } from '../formatOrderDate'
 import { useUserOrders } from '../hooks/useUserOrders'
@@ -12,15 +14,9 @@ export function OrdersPage() {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-8">
       <h1 className="text-3xl font-semibold tracking-tight">Mis órdenes</h1>
-      {loading ? <p className="text-base text-stone-600">Cargando tus órdenes…</p> : null}
-      {error ? (
-        <ErrorMessage>{error}</ErrorMessage>
-      ) : null}
-      {!loading && !error && orders.length === 0 ? (
-        <p className="rounded-lg bg-white px-4 py-8 text-base text-stone-600" role="status">
-          Todavía no tenés compras.
-        </p>
-      ) : null}
+      {loading ? <LoadingState>Cargando tus órdenes…</LoadingState> : null}
+      {error ? <ErrorMessage>{error}</ErrorMessage> : null}
+      {!loading && !error && orders.length === 0 ? <EmptyState>Todavía no tenés compras.</EmptyState> : null}
       {!loading && !error && orders.length > 0 ? (
         <ul className="flex flex-col gap-3">
           {orders.map((order) => (

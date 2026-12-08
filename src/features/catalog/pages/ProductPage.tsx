@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom'
 import { Card } from '../../../components/Card'
+import { EmptyState } from '../../../components/EmptyState'
 import { ErrorMessage } from '../../../components/ErrorMessage'
+import { LoadingState } from '../../../components/LoadingState'
 import { AddToCartButton } from '../../cart/components/AddToCartButton'
 import { CartNotice } from '../../cart/components/CartNotice'
 import { formatPrice } from '../components/formatPrice'
@@ -28,21 +30,9 @@ export function ProductPage() {
       <Link className="inline-flex h-11 items-center text-base font-medium text-teal-800" to="/">
         Volver al catálogo
       </Link>
-      {loading ? (
-        <div aria-busy="true" className="grid grid-cols-1 gap-4">
-          <p className="sr-only">Cargando producto…</p>
-          <div className="aspect-square animate-pulse rounded-2xl bg-stone-200" />
-          <div className="h-8 animate-pulse rounded-lg bg-stone-200" />
-        </div>
-      ) : null}
-      {error ? (
-        <ErrorMessage>{error}</ErrorMessage>
-      ) : null}
-      {!loading && !error && !product ? (
-        <p className="rounded-lg bg-white px-4 py-8 text-base text-stone-600" role="status">
-          No encontramos ese producto.
-        </p>
-      ) : null}
+      {loading ? <LoadingState>Cargando producto…</LoadingState> : null}
+      {error ? <ErrorMessage>{error}</ErrorMessage> : null}
+      {!loading && !error && !product ? <EmptyState>No encontramos ese producto.</EmptyState> : null}
       {!loading && !error && product ? (
         <Card as="article" className="grid grid-cols-1 gap-4 overflow-hidden">
           <ProductImage imageUrl={product.imageUrl} name={product.name} />

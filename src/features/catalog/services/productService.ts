@@ -60,16 +60,16 @@ export function toProduct(id: string, data: DocumentData): Product {
   }
 }
 
-function toCatalogError(error: unknown): string {
+function toCatalogError(error: unknown, fallback = 'No pudimos cargar los productos.'): string {
   if (error instanceof FirebaseError && error.code === 'permission-denied') {
     return 'No pudimos leer los productos. Publicá firestore.rules para abrir la lectura del catálogo.'
   }
 
-  if (error instanceof Error) {
-    return error.message
+  if (error instanceof FirebaseError && (error.code === 'unavailable' || error.code === 'deadline-exceeded')) {
+    return `${fallback} Revisá tu conexión.`
   }
 
-  return 'No pudimos cargar los productos.'
+  return fallback
 }
 
 function byName(left: Product, right: Product): number {
@@ -153,7 +153,7 @@ export function subscribeToProduct(
       onChange(toProduct(snapshot.id, snapshot.data()))
     },
     (error) => {
-      onError(toCatalogError(error))
+      onError(toCatalogError(error, 'No pudimos cargar el producto.'))
     },
   )
 }

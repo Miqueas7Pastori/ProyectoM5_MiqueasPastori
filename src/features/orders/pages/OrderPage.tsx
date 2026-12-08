@@ -1,6 +1,8 @@
 import { Link, useParams } from 'react-router-dom'
 import { Card } from '../../../components/Card'
+import { EmptyState } from '../../../components/EmptyState'
 import { ErrorMessage } from '../../../components/ErrorMessage'
+import { LoadingState } from '../../../components/LoadingState'
 import { formatPrice } from '../../catalog/components/formatPrice'
 import { useOrder } from '../hooks/useOrder'
 import { orderStatusLabel } from '../orderStatusLabel'
@@ -15,20 +17,10 @@ export function OrderPage() {
         Volver a mis órdenes
       </Link>
       <h1 className="text-3xl font-semibold tracking-tight">Detalle de la orden</h1>
-      {loading ? <p className="text-base text-stone-600">Cargando la orden…</p> : null}
-      {error ? (
-        <ErrorMessage>{error}</ErrorMessage>
-      ) : null}
-      {!loading && !error && foreign ? (
-        <p className="rounded-lg bg-white px-4 py-8 text-base text-stone-600" role="status">
-          Esa orden no es tuya.
-        </p>
-      ) : null}
-      {!loading && !error && !foreign && !order ? (
-        <p className="rounded-lg bg-white px-4 py-8 text-base text-stone-600" role="status">
-          No encontramos esa orden.
-        </p>
-      ) : null}
+      {loading ? <LoadingState>Cargando la orden…</LoadingState> : null}
+      {error ? <ErrorMessage>{error}</ErrorMessage> : null}
+      {!loading && !error && foreign ? <EmptyState>Esa orden no es tuya.</EmptyState> : null}
+      {!loading && !error && !foreign && !order ? <EmptyState>No encontramos esa orden.</EmptyState> : null}
       {!loading && !error && order ? (
         <article className="flex flex-col gap-4">
           <p className="text-base text-stone-700">{orderStatusLabel(order.status)}</p>

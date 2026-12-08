@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Button } from '../../../components/Button'
 import { Card } from '../../../components/Card'
+import { EmptyState } from '../../../components/EmptyState'
 import { formatPrice } from '../../catalog/components/formatPrice'
 import { CartNotice } from '../components/CartNotice'
 import { useCart } from '../hooks/useCart'
@@ -13,14 +14,12 @@ export function CartPage() {
       <h1 className="text-3xl font-semibold tracking-tight">Carrito</h1>
       <CartNotice />
       {items.length === 0 ? (
-        <div className="flex flex-col items-start gap-3 rounded-lg bg-white px-4 py-8">
-          <p className="text-base text-stone-600" role="status">
-            El carrito está vacío.
-          </p>
+        <EmptyState>
+          <p>El carrito está vacío.</p>
           <Link className="inline-flex h-11 items-center text-base font-medium text-teal-800" to="/">
             Ir al catálogo
           </Link>
-        </div>
+        </EmptyState>
       ) : (
         <>
           <ul className="flex flex-col gap-4">

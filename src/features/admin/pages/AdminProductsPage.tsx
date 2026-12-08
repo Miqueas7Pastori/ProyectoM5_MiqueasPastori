@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Button } from '../../../components/Button'
 import { Card } from '../../../components/Card'
+import { EmptyState } from '../../../components/EmptyState'
 import { ErrorMessage } from '../../../components/ErrorMessage'
+import { LoadingState } from '../../../components/LoadingState'
 import { formatPrice } from '../../catalog/components/formatPrice'
 import type { Product } from '../../../types'
 import { useAdminProducts } from '../hooks/useAdminProducts'
@@ -113,13 +115,11 @@ export function AdminProductsPage() {
           {notice}
         </p>
       ) : null}
-      {loading ? <p className="text-base text-stone-600">Cargando productos…</p> : null}
+      {loading ? <LoadingState>Cargando productos…</LoadingState> : null}
       {error ? <ErrorMessage>{error}</ErrorMessage> : null}
       {deleteError ? <ErrorMessage>{deleteError}</ErrorMessage> : null}
       {!loading && !error && products.length === 0 ? (
-        <p className="rounded-lg bg-white px-4 py-8 text-base text-stone-600" role="status">
-          Todavía no hay productos para administrar.
-        </p>
+        <EmptyState>Todavía no hay productos para administrar.</EmptyState>
       ) : null}
       {!loading && !error && products.length > 0 ? (
         <ul className="flex flex-col gap-3">
