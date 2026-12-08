@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { formatPrice } from '../../catalog/components/formatPrice'
 import { formatOrderDate } from '../formatOrderDate'
 import { useUserOrders } from '../hooks/useUserOrders'
@@ -23,10 +24,15 @@ export function OrdersPage() {
       {!loading && !error && orders.length > 0 ? (
         <ul className="flex flex-col gap-3">
           {orders.map((order) => (
-            <li className="flex flex-col gap-1 rounded-2xl border border-stone-200 bg-white px-4 py-3" key={order.id}>
-              <h2 className="text-base font-semibold">{formatOrderDate(order.createdAt)}</h2>
-              <p className="text-lg font-semibold">Total {formatPrice(order.total)}</p>
-              <p className="text-base text-stone-700">{orderStatusLabel(order.status)}</p>
+            <li key={order.id}>
+              <Link
+                className="flex min-h-11 flex-col gap-1 rounded-2xl border border-stone-200 bg-white px-4 py-3"
+                to={`/ordenes/${order.id}`}
+              >
+                <h2 className="text-base font-semibold">{formatOrderDate(order.createdAt)}</h2>
+                <p className="text-lg font-semibold">Total {formatPrice(order.total)}</p>
+                <p className="text-base text-stone-700">{orderStatusLabel(order.status)}</p>
+              </Link>
             </li>
           ))}
         </ul>

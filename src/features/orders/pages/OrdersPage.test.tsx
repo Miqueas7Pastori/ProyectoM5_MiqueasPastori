@@ -94,6 +94,7 @@ describe('Mis órdenes', () => {
     expect(screen.getByRole('heading', { name: formatOrderDate(adaOrder.createdAt) })).toBeInTheDocument()
     expect(screen.getByText(/Total/)).toHaveTextContent(/15\.000/)
     expect(screen.getByText('Pendiente')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Pendiente/ })).toHaveAttribute('href', '/ordenes/ada-order')
   })
 
   it('avisa cuando todavía no hay compras', () => {

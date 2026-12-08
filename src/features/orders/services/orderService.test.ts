@@ -19,6 +19,7 @@ const stored = vi.hoisted(() => ({
 
 vi.mock('firebase/firestore', () => ({
   collection: (_db: unknown, name: string) => ({ kind: 'collection', name }),
+  doc: (_db: unknown, name: string, id: string) => ({ kind: 'doc', name, id }),
   query: (_ref: unknown, ...constraints: QueryTarget['constraints']) => ({ kind: 'query', constraints }),
   where: (field: string, _op: string, value: unknown) => ({ type: 'where', field, value }),
   onSnapshot,

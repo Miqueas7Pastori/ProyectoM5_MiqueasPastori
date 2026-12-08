@@ -1,5 +1,5 @@
 import { FirebaseError } from 'firebase/app'
-import { collection, onSnapshot, query, type DocumentData, type Unsubscribe } from 'firebase/firestore'
+import { collection, doc, onSnapshot, query, type DocumentData, type Unsubscribe } from 'firebase/firestore'
 import { firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
 import type { Order, OrderItem, OrderStatus } from '../../../types'
 import { ORDERS_DATE_INDEX_NOTE, ordersByDate, userOrdersQueryConstraints } from '../orderQuery'
@@ -90,6 +90,51 @@ export function subscribeToUserOrders(
       onChange(ordersByDate(snapshot.docs.map((order) => toOrder(order.id, order.data()))))
     },
     (error) => {
+      onError(toOrdersError(error))
+    },
+  )
+}
+
+export function subscribeToOrder(
+  orderId: string,
+  onChange: (order: Order | null) => void,
+  onError: (message: string) => void,
+): Unsubscribe {
+  if (firebaseConfigError) {
+    onError('No se puede mostrar la orden hasta configurar Firebase.')
+    return () => {}
+  }
+
+  const id = orderId.trim()
+  if (!id) {
+    onChange(null)
+    return () => {}
+  }
+
+  let database: ReturnType<typeof getFirestoreDb>
+  try {
+    database = getFirestoreDb()
+  } catch (error) {
+    onError(toOrdersError(error))
+    return () => {}
+  }
+
+  return onSnapshot(
+    doc(database, 'orders', id),
+    (snapshot) => {
+      if (!snapshot.exists()) {
+        onChange(null)
+        return
+      }
+
+      onChange(toOrder(snapshot.id, snapshot.data()))
+    },
+    (error) => {
+      if (error instanceof FirebaseError && error.code === 'permission-denied') {
+        onError('No pudimos abrir esa orden.')
+        return
+      }
+
       onError(toOrdersError(error))
     },
   )
