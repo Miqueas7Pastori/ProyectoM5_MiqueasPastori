@@ -10,6 +10,10 @@ const authErrorMessages: Record<string, string> = {
   'auth/weak-password': 'La contraseña tiene que tener al menos 6 caracteres.',
   'auth/too-many-requests': 'Demasiados intentos. Esperá un momento y volvé a probar.',
   'auth/network-request-failed': 'No pudimos conectar con el servicio de ingreso. Revisá tu conexión.',
+  'auth/popup-closed-by-user': 'Se cerró la ventana de Google antes de terminar.',
+  'auth/popup-blocked': 'El navegador bloqueó la ventana de Google. Permití las ventanas emergentes e intentá de nuevo.',
+  'auth/cancelled-popup-request': 'Se canceló el ingreso con Google. Volvé a intentarlo.',
+  'auth/account-exists-with-different-credential': 'Ese email ya está registrado con otro método de ingreso.',
 }
 
 export function toAuthErrorMessage(error: unknown): string {

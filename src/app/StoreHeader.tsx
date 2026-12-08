@@ -14,7 +14,9 @@ export function StoreHeader() {
           <p className="text-sm text-stone-500">Revisando sesión…</p>
         ) : user ? (
           <div className="flex min-w-0 items-center gap-3">
-            <p className="max-w-[40vw] truncate text-sm text-stone-700">{user.email}</p>
+            <p className="max-w-[40vw] truncate text-sm text-stone-700">
+              {user.displayName || user.email}
+            </p>
             <button
               className="h-11 shrink-0 rounded-full border border-stone-300 px-4 text-sm font-medium"
               onClick={() => void logout()}

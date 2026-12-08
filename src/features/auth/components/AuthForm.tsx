@@ -15,7 +15,7 @@ type AuthFormProps = {
 
 export function AuthForm({ mode }: AuthFormProps) {
   const navigate = useNavigate()
-  const { login, register, configError } = useAuth()
+  const { login, register, loginWithGoogle, configError } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -54,6 +54,26 @@ export function AuthForm({ mode }: AuthFormProps) {
       } else {
         await login(email.trim(), password)
       }
+      navigate('/')
+    } catch (error) {
+      setFormError(toAuthErrorMessage(error))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function handleGoogle() {
+    setFormError(null)
+
+    if (configError) {
+      setFormError(configError)
+      return
+    }
+
+    setSubmitting(true)
+
+    try {
+      await loginWithGoogle()
       navigate('/')
     } catch (error) {
       setFormError(toAuthErrorMessage(error))
@@ -118,6 +138,15 @@ export function AuthForm({ mode }: AuthFormProps) {
         type="submit"
       >
         {submitting ? 'Esperá…' : isRegister ? 'Crear cuenta' : 'Entrar'}
+      </button>
+
+      <button
+        className="h-11 rounded-lg border border-stone-300 bg-white text-base font-medium text-stone-800 disabled:opacity-60"
+        disabled={submitting}
+        onClick={() => void handleGoogle()}
+        type="button"
+      >
+        Continuar con Google
       </button>
 
       <p className="text-sm text-stone-600">

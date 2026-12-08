@@ -7,20 +7,20 @@ import {
   type ReactNode,
 } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
-import { firebaseConfigError, getFirebaseAuth } from '../../../lib/firebase'
-import { loginWithEmail, logout as logoutFromService, registerWithEmail } from '../services/authService'
-
-export type AuthUser = {
-  uid: string
-  email: string
-}
+import { firebaseConfigError, prepareFirebaseAuth } from '../../../lib/firebase'
+import type { User } from '../../../types'
+import { loginWithEmail, loginWithGoogle, logout as logoutFromService, registerWithEmail } from '../services/authService'
+import { toAuthErrorMessage } from '../services/authErrors'
+import { ensureUserProfile } from '../services/userProfile'
 
 type AuthContextValue = {
-  user: AuthUser | null
+  user: User | null
   loading: boolean
   configError: string | null
+  profileError: string | null
   register: (email: string, password: string) => Promise<void>
   login: (email: string, password: string) => Promise<void>
+  loginWithGoogle: () => Promise<void>
   logout: () => Promise<void>
 }
 
@@ -31,27 +31,68 @@ type AuthProviderProps = {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [user, setUser] = useState<AuthUser | null>(null)
+  const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(firebaseConfigError === null)
+  const [profileError, setProfileError] = useState<string | null>(null)
 
   useEffect(() => {
     if (firebaseConfigError) {
       return
     }
 
-    const unsubscribe = onAuthStateChanged(getFirebaseAuth(), (firebaseUser) => {
-      setUser(
-        firebaseUser
-          ? {
-              uid: firebaseUser.uid,
-              email: firebaseUser.email ?? '',
-            }
-          : null,
-      )
-      setLoading(false)
-    })
+    let active = true
+    let unsubscribe = () => {}
 
-    return unsubscribe
+    void prepareFirebaseAuth()
+      .then((auth) => {
+      if (!active) {
+        return
+      }
+
+      unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+        if (!firebaseUser) {
+          setUser(null)
+          setProfileError(null)
+          setLoading(false)
+          return
+        }
+
+        setLoading(true)
+
+        void ensureUserProfile(firebaseUser)
+          .then((profile) => {
+            if (!active) {
+              return
+            }
+            setUser(profile)
+            setProfileError(null)
+          })
+          .catch((error: unknown) => {
+            if (!active) {
+              return
+            }
+            setUser(null)
+            setProfileError(toAuthErrorMessage(error))
+          })
+          .finally(() => {
+            if (active) {
+              setLoading(false)
+            }
+          })
+      })
+    })
+      .catch((error: unknown) => {
+        if (!active) {
+          return
+        }
+        setProfileError(toAuthErrorMessage(error))
+        setLoading(false)
+      })
+
+    return () => {
+      active = false
+      unsubscribe()
+    }
   }, [])
 
   const register = useCallback(async (email: string, password: string) => {
@@ -60,6 +101,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const login = useCallback(async (email: string, password: string) => {
     await loginWithEmail(email, password)
+  }, [])
+
+  const signInWithGoogle = useCallback(async () => {
+    await loginWithGoogle()
   }, [])
 
   const logout = useCallback(async () => {
@@ -71,11 +116,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
       user,
       loading,
       configError: firebaseConfigError,
+      profileError,
       register,
       login,
+      loginWithGoogle: signInWithGoogle,
       logout,
     }),
-    [user, loading, register, login, logout],
+    [user, loading, profileError, register, login, signInWithGoogle, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -1,5 +1,6 @@
-import { initializeApp, type FirebaseOptions } from 'firebase/app'
-import { getAuth, type Auth } from 'firebase/auth'
+import { initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app'
+import { getAuth, setPersistence, browserLocalPersistence, type Auth } from 'firebase/auth'
+import { getFirestore, type Firestore } from 'firebase/firestore'
 
 const firebaseEnvNames = [
   'VITE_FIREBASE_API_KEY',
@@ -37,16 +38,40 @@ const firebaseOptions: FirebaseOptions = {
   appId: firebaseEnv.VITE_FIREBASE_APP_ID,
 }
 
+let firebaseApp: FirebaseApp | null = null
 let firebaseAuth: Auth | null = null
+let firestore: Firestore | null = null
 
-export function getFirebaseAuth(): Auth {
+function getFirebaseApp(): FirebaseApp {
   if (firebaseConfigError) {
     throw new Error(firebaseConfigError)
   }
 
+  if (!firebaseApp) {
+    firebaseApp = initializeApp(firebaseOptions)
+  }
+
+  return firebaseApp
+}
+
+export function getFirebaseAuth(): Auth {
   if (!firebaseAuth) {
-    firebaseAuth = getAuth(initializeApp(firebaseOptions))
+    firebaseAuth = getAuth(getFirebaseApp())
   }
 
   return firebaseAuth
+}
+
+export async function prepareFirebaseAuth(): Promise<Auth> {
+  const auth = getFirebaseAuth()
+  await setPersistence(auth, browserLocalPersistence)
+  return auth
+}
+
+export function getFirestoreDb(): Firestore {
+  if (!firestore) {
+    firestore = getFirestore(getFirebaseApp())
+  }
+
+  return firestore
 }
