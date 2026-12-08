@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Product } from '../../../types'
 import { AdminProductsPage } from './AdminProductsPage'
@@ -36,6 +37,14 @@ const bombilla: Product = {
   stock: 0,
 }
 
+function renderPage() {
+  return render(
+    <MemoryRouter>
+      <AdminProductsPage />
+    </MemoryRouter>,
+  )
+}
+
 describe('productos del panel', () => {
   beforeEach(() => {
     productsApi.subscribe.mockReset()
@@ -43,7 +52,7 @@ describe('productos del panel', () => {
   })
 
   it('muestra la carga y el error sin tratarlos como lista vacía', () => {
-    render(<AdminProductsPage />)
+    renderPage()
 
     expect(screen.getByText('Cargando productos…')).toBeInTheDocument()
     expect(screen.queryByText('Todavía no hay productos para administrar.')).not.toBeInTheDocument()
@@ -63,18 +72,18 @@ describe('productos del panel', () => {
       return () => {}
     })
 
-    render(<AdminProductsPage />)
+    renderPage()
 
     expect(screen.getByRole('status')).toHaveTextContent('Todavía no hay productos para administrar.')
   })
 
-  it('lista nombre, precio, categoría, stock e imagen, con las acciones quietas', () => {
+  it('lista nombre, precio, categoría, stock e imagen, y deja editar', () => {
     productsApi.subscribe.mockImplementation((onChange: (products: Product[]) => void) => {
       onChange([mate, bombilla])
       return () => {}
     })
 
-    render(<AdminProductsPage />)
+    renderPage()
 
     expect(screen.getByRole('heading', { name: 'Mate calabaza' })).toBeInTheDocument()
     expect(screen.getByText(/15\.000/)).toBeInTheDocument()
@@ -88,9 +97,18 @@ describe('productos del panel', () => {
     expect(screen.getByText('Stock 0')).toBeInTheDocument()
     expect(screen.getByText('Sin imagen')).toBeInTheDocument()
 
-    expect(screen.getAllByRole('button', { name: 'Editar' })).toHaveLength(2)
-    expect(screen.getAllByRole('button', { name: 'Eliminar' })).toHaveLength(2)
-    for (const button of screen.getAllByRole('button')) {
+    expect(screen.getByRole('link', { name: 'Nuevo producto' })).toHaveAttribute('href', '/panel/productos/nuevo')
+    expect(screen.getAllByRole('link', { name: 'Editar' })[0]).toHaveAttribute(
+      'href',
+      '/panel/productos/mate-1/editar',
+    )
+    expect(screen.getAllByRole('link', { name: 'Editar' })[1]).toHaveAttribute(
+      'href',
+      '/panel/productos/bombilla-1/editar',
+    )
+    const removeButtons = screen.getAllByRole('button', { name: 'Eliminar' })
+    expect(removeButtons).toHaveLength(2)
+    for (const button of removeButtons) {
       expect(button).toBeDisabled()
     }
   })

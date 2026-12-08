@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AdminLayout } from '../features/admin/components/AdminLayout'
 import { AdminOrdersPage } from '../features/admin/pages/AdminOrdersPage'
 import { AdminProductsPage } from '../features/admin/pages/AdminProductsPage'
+import { ProductCreatePage } from '../features/admin/pages/ProductCreatePage'
+import { ProductEditPage } from '../features/admin/pages/ProductEditPage'
 import { RequireAdmin, RequireAuth } from '../features/auth/components/RequireAuth'
 import { AccountPage } from '../features/auth/pages/AccountPage'
 import { LoginPage } from '../features/auth/pages/LoginPage'
@@ -38,6 +40,8 @@ export function AppRouter() {
         <Route element={<AdminLayout />}>
           <Route path="/panel" element={<Navigate replace to="/panel/productos" />} />
           <Route path="/panel/productos" element={<AdminProductsPage />} />
+          <Route path="/panel/productos/nuevo" element={<ProductCreatePage />} />
+          <Route path="/panel/productos/:productId/editar" element={<ProductEditPage />} />
           <Route path="/panel/ordenes" element={<AdminOrdersPage />} />
         </Route>
       </Route>

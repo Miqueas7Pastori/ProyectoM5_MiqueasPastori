@@ -1,9 +1,19 @@
+import { Link, useLocation } from 'react-router-dom'
 import { formatPrice } from '../../catalog/components/formatPrice'
 import type { Product } from '../../../types'
 import { useAdminProducts } from '../hooks/useAdminProducts'
 
 function imageLabel(imageUrl: string): string {
   return imageUrl.trim() ? 'Con imagen' : 'Sin imagen'
+}
+
+function readNotice(state: unknown): string | null {
+  if (!state || typeof state !== 'object' || !('notice' in state)) {
+    return null
+  }
+
+  const notice = state.notice
+  return typeof notice === 'string' ? notice : null
 }
 
 function ProductRow({ product }: { product: Product }) {
@@ -15,13 +25,12 @@ function ProductRow({ product }: { product: Product }) {
       <p className="text-base text-stone-700">Stock {product.stock}</p>
       <p className="text-base text-stone-700">{imageLabel(product.imageUrl)}</p>
       <div className="flex flex-col gap-2 sm:flex-row">
-        <button
-          className="h-11 rounded-lg border border-stone-300 px-4 text-base font-medium text-stone-500"
-          disabled
-          type="button"
+        <Link
+          className="inline-flex h-11 items-center justify-center rounded-lg border border-stone-300 px-4 text-base font-medium text-stone-800"
+          to={`/panel/productos/${product.id}/editar`}
         >
           Editar
-        </button>
+        </Link>
         <button
           className="h-11 rounded-lg border border-stone-300 px-4 text-base font-medium text-stone-500"
           disabled
@@ -35,11 +44,26 @@ function ProductRow({ product }: { product: Product }) {
 }
 
 export function AdminProductsPage() {
+  const location = useLocation()
+  const notice = readNotice(location.state)
   const { products, loading, error } = useAdminProducts()
 
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8">
-      <h1 className="text-3xl font-semibold tracking-tight">Productos</h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-3xl font-semibold tracking-tight">Productos</h1>
+        <Link
+          className="inline-flex h-11 items-center justify-center rounded-lg bg-teal-800 px-4 text-base font-medium text-white"
+          to="/panel/productos/nuevo"
+        >
+          Nuevo producto
+        </Link>
+      </div>
+      {notice ? (
+        <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm leading-relaxed text-teal-950" role="status">
+          {notice}
+        </p>
+      ) : null}
       {loading ? <p className="text-base text-stone-600">Cargando productos…</p> : null}
       {error ? (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800" role="alert">
