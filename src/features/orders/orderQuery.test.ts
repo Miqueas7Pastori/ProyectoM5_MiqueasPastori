@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Order } from '../../types'
-import { ordersByDate, userOrdersQueryConstraints } from './orderQuery'
+import { adminOrdersQueryConstraints, ordersByDate, userOrdersQueryConstraints } from './orderQuery'
 
 const older: Order = {
   id: 'older',
@@ -24,6 +24,16 @@ describe('userOrdersQueryConstraints', () => {
   it('filtra por userId y no pide orderBy', () => {
     const kinds = userOrdersQueryConstraints('ada').map((constraint) => constraint.type)
 
+    expect(kinds).toEqual(['where'])
+    expect(kinds).not.toContain('orderBy')
+  })
+})
+
+describe('adminOrdersQueryConstraints', () => {
+  it('en todas no filtra y en un estado filtra sin orderBy', () => {
+    expect(adminOrdersQueryConstraints('todas')).toEqual([])
+
+    const kinds = adminOrdersQueryConstraints('processing').map((constraint) => constraint.type)
     expect(kinds).toEqual(['where'])
     expect(kinds).not.toContain('orderBy')
   })

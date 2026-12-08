@@ -2,7 +2,7 @@ import { FirebaseError } from 'firebase/app'
 import { collection, doc, onSnapshot, query, type DocumentData, type Unsubscribe } from 'firebase/firestore'
 import { firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
 import type { Order, OrderItem, OrderStatus } from '../../../types'
-import { ORDERS_DATE_INDEX_NOTE, ordersByDate, userOrdersQueryConstraints } from '../orderQuery'
+import { ORDERS_DATE_INDEX_NOTE, adminOrdersQueryConstraints, ordersByDate, userOrdersQueryConstraints, type OrderStatusFilter } from '../orderQuery'
 
 const orderStatuses: OrderStatus[] = ['pending', 'processing', 'completed', 'cancelled']
 
@@ -91,6 +91,51 @@ export function subscribeToUserOrders(
     },
     (error) => {
       onError(toOrdersError(error))
+    },
+  )
+}
+
+function toAdminOrdersError(error: unknown): string {
+  if (error instanceof FirebaseError && error.code === 'permission-denied') {
+    return 'No pudimos leer las órdenes. Solo administración puede verlas todas.'
+  }
+
+  if (error instanceof FirebaseError && error.code === 'failed-precondition') {
+    return `Firestore pide un índice para esta consulta. ${error.message} ${ORDERS_DATE_INDEX_NOTE}`
+  }
+
+  if (error instanceof Error && error.message) {
+    return error.message
+  }
+
+  return 'No pudimos cargar las órdenes.'
+}
+
+export function subscribeToAdminOrders(
+  status: OrderStatusFilter,
+  onChange: (orders: Order[]) => void,
+  onError: (message: string) => void,
+): Unsubscribe {
+  if (firebaseConfigError) {
+    onError('No se pueden mostrar las órdenes hasta configurar Firebase.')
+    return () => {}
+  }
+
+  let database: ReturnType<typeof getFirestoreDb>
+  try {
+    database = getFirestoreDb()
+  } catch (error) {
+    onError(toAdminOrdersError(error))
+    return () => {}
+  }
+
+  return onSnapshot(
+    query(collection(database, 'orders'), ...adminOrdersQueryConstraints(status)),
+    (snapshot) => {
+      onChange(ordersByDate(snapshot.docs.map((order) => toOrder(order.id, order.data()))))
+    },
+    (error) => {
+      onError(toAdminOrdersError(error))
     },
   )
 }

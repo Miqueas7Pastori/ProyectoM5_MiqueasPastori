@@ -92,7 +92,7 @@ describe('rutas protegidas', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Órdenes' }))
 
     expect(screen.getByRole('heading', { name: 'Órdenes' })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Todavía no hay órdenes para administrar.')
+    expect(screen.getByLabelText('Estado')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Salir' }))
     expect(auth.state.logout).toHaveBeenCalled()

@@ -1,5 +1,7 @@
 import type { OrderStatus } from '../../types'
 
+export const orderStatusOptions: OrderStatus[] = ['pending', 'processing', 'completed', 'cancelled']
+
 const labels: Record<OrderStatus, string> = {
   pending: 'Pendiente',
   processing: 'En preparación',
