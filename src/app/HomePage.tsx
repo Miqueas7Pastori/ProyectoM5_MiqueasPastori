@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { RouteNotice } from '../features/auth/components/RouteNotice'
+import { CartNotice } from '../features/cart/components/CartNotice'
 import { CatalogView } from '../features/catalog/components/CatalogView'
 import { CategoryFilter } from '../features/catalog/components/CategoryFilter'
 import { ProductSearch } from '../features/catalog/components/ProductSearch'
@@ -35,6 +36,7 @@ export function HomePage() {
       </div>
       <CategoryFilter categories={categories} category={category} onChange={setCategory} />
       <ProductSearch onChange={setQuery} value={query} />
+      <CartNotice />
       <CatalogView
         emptyMessage={catalogEmptyMessage(category, debouncedQuery)}
         error={error}

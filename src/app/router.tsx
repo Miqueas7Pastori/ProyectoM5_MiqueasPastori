@@ -4,6 +4,7 @@ import { RequireAdmin, RequireAuth } from '../features/auth/components/RequireAu
 import { AccountPage } from '../features/auth/pages/AccountPage'
 import { LoginPage } from '../features/auth/pages/LoginPage'
 import { RegisterPage } from '../features/auth/pages/RegisterPage'
+import { CartPage } from '../features/cart/pages/CartPage'
 import { ProductPage } from '../features/catalog/pages/ProductPage'
 import { HomePage } from './HomePage'
 import { StoreLayout } from './StoreLayout'
@@ -14,6 +15,7 @@ export function AppRouter() {
       <Route element={<StoreLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/producto/:productId" element={<ProductPage />} />
+        <Route path="/carrito" element={<CartPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/registro" element={<RegisterPage />} />
         <Route element={<RequireAuth />}>

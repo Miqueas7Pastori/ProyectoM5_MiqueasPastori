@@ -6,6 +6,7 @@ type CartContextValue = {
   items: CartItem[]
   unitCount: number
   total: number
+  notice: string | null
   addItem: (item: CartItem) => void
   removeItem: (productId: string) => void
   setQuantity: (productId: string, quantity: number) => void
@@ -19,7 +20,7 @@ type CartProviderProps = {
 }
 
 export function CartProvider({ children }: CartProviderProps) {
-  const [cart, dispatch] = useReducer(cartReducer, { items: [] })
+  const [cart, dispatch] = useReducer(cartReducer, { items: [], notice: null })
 
   const addItem = useCallback((item: CartItem) => {
     dispatch({ type: 'add', item })
@@ -42,6 +43,7 @@ export function CartProvider({ children }: CartProviderProps) {
       items: cart.items,
       unitCount: cart.items.reduce((sum, item) => sum + item.quantity, 0),
       total: cartTotal(cart),
+      notice: cart.notice,
       addItem,
       removeItem,
       setQuantity,

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { AddToCartButton } from '../../cart/components/AddToCartButton'
 import type { Product } from '../../../types'
 import { formatPrice } from './formatPrice'
 import { ProductImage } from './ProductImage'
@@ -46,11 +47,8 @@ export function CatalogView({
   return (
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {products.map((product) => (
-        <li key={product.id}>
-          <Link
-            className="block overflow-hidden rounded-2xl border border-stone-200 bg-white"
-            to={`/producto/${product.id}`}
-          >
+        <li className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white" key={product.id}>
+          <Link className="block" to={`/producto/${product.id}`}>
             <ProductImage imageUrl={product.imageUrl} name={product.name} />
             <div className="flex flex-col gap-1 px-4 py-3">
               <p className="text-xs font-medium uppercase tracking-wide text-teal-800">{product.category}</p>
@@ -58,6 +56,9 @@ export function CatalogView({
               <p className="text-base text-stone-700">{formatPrice(product.price)}</p>
             </div>
           </Link>
+          <div className="px-4 pb-4">
+            <AddToCartButton product={product} />
+          </div>
         </li>
       ))}
     </ul>

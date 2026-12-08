@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { CartProvider } from '../../cart/context/CartContext'
 import type { Product } from '../../../types'
 import { CatalogView } from './CatalogView'
 
@@ -51,7 +52,9 @@ describe('CatalogView', () => {
   it('muestra nombre, categoría, precio y el placeholder sin foto', () => {
     render(
       <MemoryRouter>
-        <CatalogView error={null} loading={false} products={[mate]} />
+        <CartProvider>
+          <CatalogView error={null} loading={false} products={[mate]} />
+        </CartProvider>
       </MemoryRouter>,
     )
 

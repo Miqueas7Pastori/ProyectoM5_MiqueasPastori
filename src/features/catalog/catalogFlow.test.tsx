@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HomePage } from '../../app/HomePage'
+import { CartProvider } from '../cart/context/CartContext'
 import { ProductPage } from './pages/ProductPage'
 
 type CatalogDoc = {
@@ -101,10 +102,12 @@ function emit(target: QueryTarget | DocTarget, onNext: (snapshot: unknown) => vo
 function renderCatalog(path = '/') {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/producto/:productId" element={<ProductPage />} />
-      </Routes>
+      <CartProvider>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/producto/:productId" element={<ProductPage />} />
+        </Routes>
+      </CartProvider>
     </MemoryRouter>,
   )
 }

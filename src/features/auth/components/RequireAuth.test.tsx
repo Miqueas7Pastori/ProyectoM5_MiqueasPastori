@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { User } from '../../../types'
 import { App } from '../../../app/App'
+import { CartProvider } from '../../cart/context/CartContext'
+import type { User } from '../../../types'
 
 const auth = vi.hoisted(() => ({
   state: {
@@ -40,7 +41,9 @@ const admin: User = {
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <CartProvider>
+        <App />
+      </CartProvider>
     </MemoryRouter>,
   )
 }

@@ -1,4 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
+import { AddToCartButton } from '../../cart/components/AddToCartButton'
+import { CartNotice } from '../../cart/components/CartNotice'
 import { formatPrice } from '../components/formatPrice'
 import { ProductImage } from '../components/ProductImage'
 import { useProduct } from '../hooks/useProduct'
@@ -52,6 +54,8 @@ export function ProductPage() {
               {product.description.trim() ? product.description : 'Sin descripción'}
             </p>
             <p className="text-base text-stone-700">{stockLabel(product.stock)}</p>
+            <CartNotice />
+            <AddToCartButton product={product} />
           </div>
         </article>
       ) : null}

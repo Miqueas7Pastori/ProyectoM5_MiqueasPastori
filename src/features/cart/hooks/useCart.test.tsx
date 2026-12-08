@@ -10,6 +10,7 @@ const mate: CartItem = {
   name: 'Mate calabaza',
   price: 15000,
   quantity: 1,
+  stock: 10,
 }
 
 function wrapper({ children }: { children: ReactNode }) {

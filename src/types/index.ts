@@ -27,10 +27,12 @@ export interface CartItem {
   name: string
   price: number
   quantity: number
+  stock: number
 }
 
 export interface Cart {
   items: CartItem[]
+  notice: string | null
 }
 
 export interface OrderItem {
