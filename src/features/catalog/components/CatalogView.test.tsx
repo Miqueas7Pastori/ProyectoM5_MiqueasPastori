@@ -34,6 +34,19 @@ describe('CatalogView', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Todavía no hay productos en la tienda.')
   })
 
+  it('distingue el vacío de una categoría', () => {
+    render(
+      <CatalogView
+        emptyMessage="No hay productos en esta categoría."
+        error={null}
+        loading={false}
+        products={[]}
+      />,
+    )
+
+    expect(screen.getByRole('status')).toHaveTextContent('No hay productos en esta categoría.')
+  })
+
   it('muestra nombre, categoría, precio y el placeholder sin foto', () => {
     render(<CatalogView error={null} loading={false} products={[mate]} />)
 

@@ -6,6 +6,7 @@ type CatalogViewProps = {
   products: Product[]
   loading: boolean
   error: string | null
+  emptyMessage?: string
 }
 
 function ProductImage({ name, imageUrl }: { name: string; imageUrl: string }) {
@@ -29,7 +30,12 @@ function ProductImage({ name, imageUrl }: { name: string; imageUrl: string }) {
   )
 }
 
-export function CatalogView({ products, loading, error }: CatalogViewProps) {
+export function CatalogView({
+  products,
+  loading,
+  error,
+  emptyMessage = 'Todavía no hay productos en la tienda.',
+}: CatalogViewProps) {
   if (loading) {
     return (
       <div aria-busy="true" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -52,7 +58,7 @@ export function CatalogView({ products, loading, error }: CatalogViewProps) {
   if (products.length === 0) {
     return (
       <p className="rounded-lg bg-white px-4 py-8 text-base text-stone-600" role="status">
-        Todavía no hay productos en la tienda.
+        {emptyMessage}
       </p>
     )
   }

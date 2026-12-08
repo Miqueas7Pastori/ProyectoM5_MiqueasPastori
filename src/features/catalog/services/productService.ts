@@ -5,13 +5,41 @@ import {
   onSnapshot,
   orderBy,
   query,
+  where,
   type DocumentData,
+  type QueryConstraint,
   type Unsubscribe,
 } from 'firebase/firestore'
 import { firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
 import type { Product } from '../../../types'
 
 export const PRODUCT_LIST_LIMIT = 24
+export const ALL_CATEGORIES = 'todas'
+
+export function categoryFilterOf(category: string): string | null {
+  const value = category.trim()
+  if (value === '' || value.toLowerCase() === ALL_CATEGORIES) {
+    return null
+  }
+
+  return value
+}
+
+export function productQueryConstraints(category: string): QueryConstraint[] {
+  const filter = categoryFilterOf(category)
+  const constraints: QueryConstraint[] = []
+
+  if (filter) {
+    constraints.push(where('category', '==', filter))
+  }
+
+  if (!filter) {
+    constraints.push(orderBy('name'))
+  }
+
+  constraints.push(limit(PRODUCT_LIST_LIMIT))
+  return constraints
+}
 
 export function toProduct(id: string, data: DocumentData): Product {
   return {
@@ -39,7 +67,12 @@ function toCatalogError(error: unknown): string {
   return 'No pudimos cargar los productos.'
 }
 
+function byName(left: Product, right: Product): number {
+  return left.name.localeCompare(right.name, 'es')
+}
+
 export function subscribeToProducts(
+  category: string,
   onChange: (products: Product[]) => void,
   onError: (message: string) => void,
 ): Unsubscribe {
@@ -50,14 +83,47 @@ export function subscribeToProducts(
 
   const productsQuery = query(
     collection(getFirestoreDb(), 'products'),
-    orderBy('name'),
-    limit(PRODUCT_LIST_LIMIT),
+    ...productQueryConstraints(category),
   )
 
   return onSnapshot(
     productsQuery,
     (snapshot) => {
-      onChange(snapshot.docs.map((product) => toProduct(product.id, product.data())))
+      const products = snapshot.docs.map((product) => toProduct(product.id, product.data()))
+      onChange(products.sort(byName))
+    },
+    (error) => {
+      onError(toCatalogError(error))
+    },
+  )
+}
+
+export function subscribeToCategories(
+  onChange: (categories: string[]) => void,
+  onError: (message: string) => void,
+): Unsubscribe {
+  if (firebaseConfigError) {
+    onChange([])
+    return () => {}
+  }
+
+  const categoriesQuery = query(
+    collection(getFirestoreDb(), 'products'),
+    orderBy('category'),
+    limit(PRODUCT_LIST_LIMIT),
+  )
+
+  return onSnapshot(
+    categoriesQuery,
+    (snapshot) => {
+      const names = new Set<string>()
+      snapshot.docs.forEach((product) => {
+        const category = product.data().category
+        if (typeof category === 'string' && category.trim()) {
+          names.add(category.trim())
+        }
+      })
+      onChange([...names].sort((left, right) => left.localeCompare(right, 'es')))
     },
     (error) => {
       onError(toCatalogError(error))
