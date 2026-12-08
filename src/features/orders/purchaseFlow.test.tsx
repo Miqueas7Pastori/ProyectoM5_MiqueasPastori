@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { StoreLayout } from '../../app/StoreLayout'
@@ -6,7 +6,7 @@ import { RequireAuth } from '../auth/components/RequireAuth'
 import { CartPage } from '../cart/pages/CartPage'
 import { CatalogView } from '../catalog/components/CatalogView'
 import type { Product } from '../../types'
-import { TestProviders } from '../../test/TestProviders'
+import { renderWithProviders } from '../../test/renderWithProviders'
 import { PAYMENT_SIMULATION_MS } from './simulatePayment'
 import { CheckoutPage } from './pages/CheckoutPage'
 
@@ -97,18 +97,17 @@ const mate: Product = {
 }
 
 function renderShop(path: string) {
-  return render(
-    <TestProviders initialEntries={[path]}>
-      <Routes>
-        <Route element={<StoreLayout />}>
-          <Route path="/" element={<CatalogView error={null} loading={false} products={[mate]} />} />
-          <Route path="/carrito" element={<CartPage />} />
-          <Route element={<RequireAuth notice="Ingresá para revisar la compra." />}>
-            <Route path="/checkout" element={<CheckoutPage />} />
-          </Route>
+  return renderWithProviders(
+    <Routes>
+      <Route element={<StoreLayout />}>
+        <Route path="/" element={<CatalogView error={null} loading={false} products={[mate]} />} />
+        <Route path="/carrito" element={<CartPage />} />
+        <Route element={<RequireAuth notice="Ingresá para revisar la compra." />}>
+          <Route path="/checkout" element={<CheckoutPage />} />
         </Route>
-      </Routes>
-    </TestProviders>,
+      </Route>
+    </Routes>,
+    { initialEntries: [path] },
   )
 }
 
