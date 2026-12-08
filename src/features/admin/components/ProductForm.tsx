@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ProductImage } from '../../catalog/components/ProductImage'
+import { imageContentTypeError } from '../imageContentTypes'
 import { toProductErrorMessage } from '../productErrors'
 import { createProduct, updateProduct } from '../services/productRepository'
+import { ImageUploadError, uploadProductImage } from '../services/uploadProductImage'
 import {
   hasProductFormErrors,
   toProductDraft,
@@ -14,15 +17,17 @@ type ProductFormProps = {
   mode: 'create' | 'edit'
   productId?: string
   initial?: ProductDraft
+  imageUrl?: string
 }
 
-export function ProductForm({ mode, productId, initial }: ProductFormProps) {
+export function ProductForm({ mode, productId, initial, imageUrl = '' }: ProductFormProps) {
   const navigate = useNavigate()
   const [name, setName] = useState(initial?.name ?? '')
   const [description, setDescription] = useState(initial?.description ?? '')
   const [price, setPrice] = useState(initial ? String(initial.price) : '')
   const [category, setCategory] = useState(initial?.category ?? '')
   const [stock, setStock] = useState(initial ? String(initial.stock) : '')
+  const [file, setFile] = useState<File | null>(null)
   const [errors, setErrors] = useState<ProductFormErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -31,10 +36,11 @@ export function ProductForm({ mode, productId, initial }: ProductFormProps) {
     event.preventDefault()
     const input = { name, description, price, category, stock }
     const nextErrors = validateProductForm(input)
+    const fileError = file ? imageContentTypeError(file.type) : null
     setErrors(nextErrors)
-    setFormError(null)
+    setFormError(fileError)
 
-    if (hasProductFormErrors(nextErrors)) {
+    if (hasProductFormErrors(nextErrors) || fileError) {
       return
     }
 
@@ -43,10 +49,12 @@ export function ProductForm({ mode, productId, initial }: ProductFormProps) {
     setSubmitting(true)
 
     try {
+      const nextImageUrl = file ? await uploadProductImage(file) : null
+
       if (mode === 'create') {
         await createProduct({
           ...draft,
-          imageUrl: '',
+          imageUrl: nextImageUrl ?? '',
           createdAt: updatedAt,
           updatedAt,
         })
@@ -59,10 +67,14 @@ export function ProductForm({ mode, productId, initial }: ProductFormProps) {
         return
       }
 
-      await updateProduct(productId, { ...draft, updatedAt })
+      await updateProduct(productId, {
+        ...draft,
+        updatedAt,
+        ...(nextImageUrl ? { imageUrl: nextImageUrl } : {}),
+      })
       navigate('/panel/productos', { state: { notice: 'Producto actualizado.' } })
     } catch (error) {
-      setFormError(toProductErrorMessage(error))
+      setFormError(error instanceof ImageUploadError ? error.message : toProductErrorMessage(error))
     } finally {
       setSubmitting(false)
     }
@@ -106,9 +118,25 @@ export function ProductForm({ mode, productId, initial }: ProductFormProps) {
         onChange={setStock}
         value={stock}
       />
-      <p className="text-sm leading-relaxed text-stone-600">
-        La foto queda vacía en un alta y no se cambia en una edición. La carga del archivo llega después.
-      </p>
+      <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor="product-image">
+        Foto
+        <input
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          className="block w-full text-base text-stone-900 file:mr-3 file:h-11 file:rounded-lg file:border-0 file:bg-stone-200 file:px-4 file:text-base file:font-medium"
+          id="product-image"
+          onChange={(event) => {
+            const next = event.target.files?.[0] ?? null
+            setFile(next)
+            setFormError(next ? imageContentTypeError(next.type) : null)
+          }}
+          type="file"
+        />
+      </label>
+      {file ? <p className="text-sm text-stone-600">Foto nueva: {file.name}</p> : null}
+      {!file && imageUrl ? <ProductImage imageUrl={imageUrl} name={name || 'Producto'} /> : null}
+      {!file && !imageUrl ? (
+        <p className="text-sm leading-relaxed text-stone-600">Sin foto, el producto se guarda igual.</p>
+      ) : null}
       {formError ? (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800" role="alert">
           {formError}

@@ -10,6 +10,7 @@ export type NewProductRecord = ProductDraft & {
 
 export type ProductUpdateRecord = ProductDraft & {
   updatedAt: string
+  imageUrl?: string
 }
 
 export async function createProduct(product: NewProductRecord): Promise<string> {

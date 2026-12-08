@@ -25,6 +25,7 @@ export function ProductEditPage() {
       ) : null}
       {!loading && !error && product ? (
         <ProductForm
+          imageUrl={product.imageUrl}
           initial={{
             name: product.name,
             description: product.description,

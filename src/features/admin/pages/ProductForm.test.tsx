@@ -8,6 +8,7 @@ import { toProduct } from '../../catalog/services/productService'
 import { AdminProductsPage } from './AdminProductsPage'
 import { ProductCreatePage } from './ProductCreatePage'
 import { ProductEditPage } from './ProductEditPage'
+import { ImageUploadError } from '../services/uploadProductImage'
 
 vi.mock('../../auth/hooks/useAuth', () => ({
   useAuth: () => ({
@@ -38,6 +39,20 @@ const catalog = vi.hoisted(() => ({
     stock: 4,
     createdAt: '2026-12-07T00:00:00.000Z',
     updatedAt: '2026-12-07T00:00:00.000Z',
+  },
+}))
+
+const uploads = vi.hoisted(() => ({
+  send: vi.fn(),
+}))
+
+vi.mock('../services/uploadProductImage', () => ({
+  uploadProductImage: (file: File) => uploads.send(file),
+  ImageUploadError: class ImageUploadError extends Error {
+    constructor(message: string) {
+      super(message)
+      this.name = 'ImageUploadError'
+    }
   },
 }))
 
@@ -90,6 +105,7 @@ describe('formulario de producto', () => {
     repository.update.mockReset()
     repository.create.mockResolvedValue('nuevo-1')
     repository.update.mockResolvedValue(undefined)
+    uploads.send.mockReset()
   })
 
   it('no escribe si el nombre, el precio o el stock no sirven', () => {
@@ -103,7 +119,7 @@ describe('formulario de producto', () => {
     expect(screen.getByText('El precio tiene que ser mayor a cero.')).toBeInTheDocument()
     expect(screen.getByText('El stock tiene que ser un entero mayor o igual a cero.')).toBeInTheDocument()
     expect(repository.create).not.toHaveBeenCalled()
-    expect(screen.queryByLabelText(/archivo|imagen|foto/i)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Foto')).toBeInTheDocument()
   })
 
   it('crea el producto con imageUrl vacío y vuelve al listado', async () => {
@@ -179,5 +195,88 @@ describe('formulario de producto', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('No encontramos ese producto.')
     expect(repository.update).not.toHaveBeenCalled()
+  })
+
+  it('sube la foto y la tienda muestra esa url', async () => {
+    const imageUrl = 'https://patagonix.s3.sa-east-1.amazonaws.com/products/mate.png'
+    uploads.send.mockResolvedValue(imageUrl)
+    renderPanel('/panel/productos/nuevo')
+    fillCreateForm()
+    fireEvent.change(screen.getByLabelText('Foto'), {
+      target: { files: [new File(['foto'], 'mate.png', { type: 'image/png' })] },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }))
+
+    await waitFor(() => {
+      expect(repository.create).toHaveBeenCalled()
+    })
+
+    const created = repository.create.mock.calls[0][0] as Record<string, unknown>
+    expect(created.imageUrl).toBe(imageUrl)
+
+    const product = toProduct('nuevo-1', created)
+    render(
+      <MemoryRouter>
+        <CartProvider>
+          <CatalogView error={null} loading={false} products={[product]} />
+        </CartProvider>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('img', { name: 'Mate calabaza' })).toHaveAttribute('src', imageUrl)
+  })
+
+  it('un archivo que no es imagen no pide la URL ni escribe', () => {
+    renderPanel('/panel/productos/nuevo')
+    fillCreateForm()
+    fireEvent.change(screen.getByLabelText('Foto'), {
+      target: { files: [new File(['nota'], 'nota.txt', { type: 'text/plain' })] },
+    })
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Elegí una imagen JPEG, PNG, WebP o GIF.')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }))
+
+    expect(uploads.send).not.toHaveBeenCalled()
+    expect(repository.create).not.toHaveBeenCalled()
+  })
+
+  it('si la function o el PUT fallan, el producto no se guarda', async () => {
+    uploads.send.mockRejectedValue(new ImageUploadError('No pudimos preparar la subida.'))
+    renderPanel('/panel/productos/nuevo')
+    fillCreateForm()
+    fireEvent.change(screen.getByLabelText('Foto'), {
+      target: { files: [new File(['foto'], 'mate.png', { type: 'image/png' })] },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos preparar la subida.')
+    expect(repository.create).not.toHaveBeenCalled()
+
+    uploads.send.mockRejectedValue(new ImageUploadError('No pudimos subir la imagen.'))
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos subir la imagen.')
+    expect(repository.create).not.toHaveBeenCalled()
+  })
+
+  it('en una edición, la foto nueva entra en el update', async () => {
+    const imageUrl = 'https://patagonix.s3.sa-east-1.amazonaws.com/products/mate-nueva.png'
+    uploads.send.mockResolvedValue(imageUrl)
+    renderPanel('/panel/productos/mate-1/editar')
+
+    expect(await screen.findByLabelText('Nombre')).toHaveValue('Mate calabaza')
+    fireEvent.change(screen.getByLabelText('Foto'), {
+      target: { files: [new File(['foto'], 'mate.png', { type: 'image/png' })] },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }))
+
+    await waitFor(() => {
+      expect(repository.update).toHaveBeenCalled()
+    })
+
+    const updated = repository.update.mock.calls[0][1] as Record<string, unknown>
+    expect(updated.imageUrl).toBe(imageUrl)
+    expect(updated).not.toHaveProperty('createdAt')
   })
 })
