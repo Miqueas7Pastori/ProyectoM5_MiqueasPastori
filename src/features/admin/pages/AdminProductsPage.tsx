@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { Button } from '../../../components/Button'
+import { Card } from '../../../components/Card'
+import { ErrorMessage } from '../../../components/ErrorMessage'
 import { formatPrice } from '../../catalog/components/formatPrice'
 import type { Product } from '../../../types'
 import { useAdminProducts } from '../hooks/useAdminProducts'
@@ -30,7 +33,7 @@ type ProductRowProps = {
 
 function ProductRow({ product, confirming, deleting, onAsk, onCancel, onConfirm }: ProductRowProps) {
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border border-stone-200 bg-white px-4 py-3">
+    <Card as="li" className="flex flex-col gap-2 px-4 py-3">
       <h2 className="text-lg font-semibold">{product.name}</h2>
       <p className="text-base text-stone-800">{formatPrice(product.price)}</p>
       <p className="text-base text-stone-700">{product.category}</p>
@@ -50,14 +53,9 @@ function ProductRow({ product, confirming, deleting, onAsk, onCancel, onConfirm 
             >
               {deleting ? 'Eliminando…' : 'Sí, eliminar'}
             </button>
-            <button
-              className="h-11 rounded-lg border border-stone-300 px-4 text-base font-medium text-stone-800 disabled:opacity-60"
-              disabled={deleting}
-              onClick={onCancel}
-              type="button"
-            >
+            <Button className="px-4" disabled={deleting} onClick={onCancel} type="button" variant="secondary">
               Cancelar
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -68,16 +66,12 @@ function ProductRow({ product, confirming, deleting, onAsk, onCancel, onConfirm 
           >
             Editar
           </Link>
-          <button
-            className="h-11 rounded-lg border border-stone-300 px-4 text-base font-medium text-stone-800"
-            onClick={onAsk}
-            type="button"
-          >
+          <Button className="px-4" onClick={onAsk} type="button" variant="secondary">
             Eliminar
-          </button>
+          </Button>
         </div>
       )}
-    </li>
+    </Card>
   )
 }
 
@@ -120,16 +114,8 @@ export function AdminProductsPage() {
         </p>
       ) : null}
       {loading ? <p className="text-base text-stone-600">Cargando productos…</p> : null}
-      {error ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {deleteError ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800" role="alert">
-          {deleteError}
-        </p>
-      ) : null}
+      {error ? <ErrorMessage>{error}</ErrorMessage> : null}
+      {deleteError ? <ErrorMessage>{deleteError}</ErrorMessage> : null}
       {!loading && !error && products.length === 0 ? (
         <p className="rounded-lg bg-white px-4 py-8 text-base text-stone-600" role="status">
           Todavía no hay productos para administrar.

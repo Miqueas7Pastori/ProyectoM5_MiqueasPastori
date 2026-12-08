@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Button } from '../../../components/Button'
+import { ErrorMessage } from '../../../components/ErrorMessage'
+import { TextField } from '../../../components/TextField'
 import { ProductImage } from '../../catalog/components/ProductImage'
 import { imageContentTypeError } from '../imageContentTypes'
 import { toProductErrorMessage } from '../productErrors'
@@ -82,14 +85,7 @@ export function ProductForm({ mode, productId, initial, imageUrl = '' }: Product
 
   return (
     <form className="flex flex-col gap-4" noValidate onSubmit={(event) => void handleSubmit(event)}>
-      <Field
-        describedBy={errors.name ? 'product-name-error' : undefined}
-        error={errors.name}
-        id="product-name"
-        label="Nombre"
-        onChange={setName}
-        value={name}
-      />
+      <TextField error={errors.name} id="product-name" label="Nombre" onChange={setName} value={name} />
       <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor="product-description">
         Descripción
         <textarea
@@ -99,8 +95,7 @@ export function ProductForm({ mode, productId, initial, imageUrl = '' }: Product
           value={description}
         />
       </label>
-      <Field
-        describedBy={errors.price ? 'product-price-error' : undefined}
+      <TextField
         error={errors.price}
         id="product-price"
         inputMode="decimal"
@@ -108,9 +103,8 @@ export function ProductForm({ mode, productId, initial, imageUrl = '' }: Product
         onChange={setPrice}
         value={price}
       />
-      <Field id="product-category" label="Categoría" onChange={setCategory} value={category} />
-      <Field
-        describedBy={errors.stock ? 'product-stock-error' : undefined}
+      <TextField id="product-category" label="Categoría" onChange={setCategory} value={category} />
+      <TextField
         error={errors.stock}
         id="product-stock"
         inputMode="numeric"
@@ -137,52 +131,10 @@ export function ProductForm({ mode, productId, initial, imageUrl = '' }: Product
       {!file && !imageUrl ? (
         <p className="text-sm leading-relaxed text-stone-600">Sin foto, el producto se guarda igual.</p>
       ) : null}
-      {formError ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800" role="alert">
-          {formError}
-        </p>
-      ) : null}
-      <button
-        className="h-11 rounded-lg bg-teal-800 text-base font-medium text-white disabled:opacity-60"
-        disabled={submitting}
-        type="submit"
-      >
+      {formError ? <ErrorMessage>{formError}</ErrorMessage> : null}
+      <Button disabled={submitting} type="submit">
         {submitting ? 'Guardando…' : 'Guardar producto'}
-      </button>
+      </Button>
     </form>
-  )
-}
-
-type FieldProps = {
-  id: string
-  label: string
-  value: string
-  onChange: (value: string) => void
-  error?: string
-  describedBy?: string
-  inputMode?: 'decimal' | 'numeric' | 'text'
-}
-
-function Field({ id, label, value, onChange, error, describedBy, inputMode = 'text' }: FieldProps) {
-  return (
-    <div className="flex flex-col gap-1">
-      <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor={id}>
-        {label}
-        <input
-          aria-describedby={describedBy}
-          aria-invalid={error ? true : undefined}
-          className="h-11 rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900"
-          id={id}
-          inputMode={inputMode}
-          onChange={(event) => onChange(event.target.value)}
-          value={value}
-        />
-      </label>
-      {error ? (
-        <span className="text-sm font-normal text-red-700" id={`${id}-error`}>
-          {error}
-        </span>
-      ) : null}
-    </div>
   )
 }

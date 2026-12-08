@@ -1,0 +1,56 @@
+export const controlClass =
+  'h-11 rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900'
+
+type TextFieldProps = {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  error?: string
+  type?: 'text' | 'email' | 'password' | 'search'
+  autoComplete?: string
+  inputMode?: 'decimal' | 'numeric' | 'text' | 'email' | 'search'
+  placeholder?: string
+  disabled?: boolean
+}
+
+export function TextField({
+  id,
+  label,
+  value,
+  onChange,
+  error,
+  type = 'text',
+  autoComplete,
+  inputMode,
+  placeholder,
+  disabled,
+}: TextFieldProps) {
+  const errorId = `${id}-error`
+
+  return (
+    <div className="flex flex-col gap-1">
+      <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor={id}>
+        {label}
+        <input
+          aria-describedby={error ? errorId : undefined}
+          aria-invalid={error ? true : undefined}
+          autoComplete={autoComplete}
+          className={controlClass}
+          disabled={disabled}
+          id={id}
+          inputMode={inputMode}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          type={type}
+          value={value}
+        />
+      </label>
+      {error ? (
+        <span className="text-sm font-normal text-red-700" id={errorId}>
+          {error}
+        </span>
+      ) : null}
+    </div>
+  )
+}

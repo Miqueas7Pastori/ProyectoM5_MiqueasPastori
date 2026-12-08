@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { Card } from '../../../components/Card'
+import { ErrorMessage } from '../../../components/ErrorMessage'
 import { AddToCartButton } from '../../cart/components/AddToCartButton'
 import type { Product } from '../../../types'
 import { formatPrice } from './formatPrice'
@@ -30,9 +32,7 @@ export function CatalogView({
 
   if (error) {
     return (
-      <p className="rounded-lg bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800" role="alert">
-        {error}
-      </p>
+      <ErrorMessage>{error}</ErrorMessage>
     )
   }
 
@@ -47,7 +47,7 @@ export function CatalogView({
   return (
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {products.map((product) => (
-        <li className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white" key={product.id}>
+        <Card as="li" className="flex flex-col overflow-hidden" key={product.id}>
           <Link className="block" to={`/producto/${product.id}`}>
             <ProductImage imageUrl={product.imageUrl} name={product.name} />
             <div className="flex flex-col gap-1 px-4 py-3">
@@ -59,7 +59,7 @@ export function CatalogView({
           <div className="px-4 pb-4">
             <AddToCartButton product={product} />
           </div>
-        </li>
+        </Card>
       ))}
     </ul>
   )

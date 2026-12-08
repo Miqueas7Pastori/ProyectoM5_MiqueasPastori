@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Button } from '../../../components/Button'
+import { ErrorMessage } from '../../../components/ErrorMessage'
+import { TextField } from '../../../components/TextField'
 import { useAuth } from '../hooks/useAuth'
 import { toAuthErrorMessage } from '../services/authErrors'
 import {
@@ -87,70 +90,47 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   return (
     <form className="flex flex-col gap-4" noValidate onSubmit={(event) => void handleSubmit(event)}>
-      {formError ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
-          {formError}
-        </p>
-      ) : null}
+      {formError ? <ErrorMessage>{formError}</ErrorMessage> : null}
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-stone-700">
-        Email
-        <input
-          autoComplete="email"
-          className="h-11 rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900"
-          onChange={(event) => setEmail(event.target.value)}
-          type="email"
-          value={email}
-        />
-        {fieldErrors.email ? <span className="font-normal text-red-700">{fieldErrors.email}</span> : null}
-      </label>
+      <TextField
+        autoComplete="email"
+        error={fieldErrors.email}
+        id="auth-email"
+        label="Email"
+        onChange={setEmail}
+        type="email"
+        value={email}
+      />
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-stone-700">
-        Contraseña
-        <input
-          autoComplete={isRegister ? 'new-password' : 'current-password'}
-          className="h-11 rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900"
-          onChange={(event) => setPassword(event.target.value)}
-          type="password"
-          value={password}
-        />
-        {fieldErrors.password ? (
-          <span className="font-normal text-red-700">{fieldErrors.password}</span>
-        ) : null}
-      </label>
+      <TextField
+        autoComplete={isRegister ? 'new-password' : 'current-password'}
+        error={fieldErrors.password}
+        id="auth-password"
+        label="Contraseña"
+        onChange={setPassword}
+        type="password"
+        value={password}
+      />
 
       {isRegister ? (
-        <label className="flex flex-col gap-1 text-sm font-medium text-stone-700">
-          Repetir contraseña
-          <input
-            autoComplete="new-password"
-            className="h-11 rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900"
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            type="password"
-            value={confirmPassword}
-          />
-          {fieldErrors.confirmPassword ? (
-            <span className="font-normal text-red-700">{fieldErrors.confirmPassword}</span>
-          ) : null}
-        </label>
+        <TextField
+          autoComplete="new-password"
+          error={fieldErrors.confirmPassword}
+          id="auth-confirm-password"
+          label="Repetir contraseña"
+          onChange={setConfirmPassword}
+          type="password"
+          value={confirmPassword}
+        />
       ) : null}
 
-      <button
-        className="mt-2 h-11 rounded-lg bg-teal-800 text-base font-medium text-white disabled:opacity-60"
-        disabled={submitting}
-        type="submit"
-      >
+      <Button className="mt-2" disabled={submitting} type="submit">
         {submitting ? 'Esperá…' : isRegister ? 'Crear cuenta' : 'Entrar'}
-      </button>
+      </Button>
 
-      <button
-        className="h-11 rounded-lg border border-stone-300 bg-white text-base font-medium text-stone-800 disabled:opacity-60"
-        disabled={submitting}
-        onClick={() => void handleGoogle()}
-        type="button"
-      >
+      <Button disabled={submitting} onClick={() => void handleGoogle()} type="button" variant="secondary">
         Continuar con Google
-      </button>
+      </Button>
 
       <p className="text-sm text-stone-600">
         {isRegister ? (

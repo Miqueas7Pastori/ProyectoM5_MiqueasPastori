@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { Card } from '../../../components/Card'
+import { controlClass } from '../../../components/TextField'
+import { ErrorMessage } from '../../../components/ErrorMessage'
 import { formatPrice } from '../../catalog/components/formatPrice'
 import type { Order, OrderStatus } from '../../../types'
 import { formatOrderDate } from '../../orders/formatOrderDate'
@@ -8,7 +11,7 @@ import { ALL_ORDER_STATUSES, type OrderStatusFilter } from '../../orders/orderQu
 import { orderStatusLabel, orderStatusOptions } from '../../orders/orderStatusLabel'
 import { updateOrderStatus } from '../../orders/services/orderRepository'
 
-const selectClass = 'h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900'
+const selectClass = `${controlClass} w-full`
 
 function emptyMessage(status: OrderStatusFilter): string {
   if (status === ALL_ORDER_STATUSES) {
@@ -28,7 +31,7 @@ function OrderCard({
   onChangeStatus: (status: OrderStatus) => void
 }) {
   return (
-    <li className="flex flex-col gap-2 rounded-2xl border border-stone-200 bg-white px-4 py-3">
+    <Card as="li" className="flex flex-col gap-2 px-4 py-3">
       <h2 className="text-lg font-semibold">Cliente {order.userId}</h2>
       <p className="text-base text-stone-800">{formatOrderDate(order.createdAt)}</p>
       <p className="text-base font-semibold text-stone-900">Total {formatPrice(order.total)}</p>
@@ -54,7 +57,7 @@ function OrderCard({
           ))}
         </select>
       </label>
-    </li>
+    </Card>
   )
 }
 
@@ -97,16 +100,8 @@ export function AdminOrdersPage() {
         </select>
       </label>
       {loading ? <p className="text-base text-stone-600">Cargando órdenes…</p> : null}
-      {error ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {statusError ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800" role="alert">
-          {statusError}
-        </p>
-      ) : null}
+      {error ? <ErrorMessage>{error}</ErrorMessage> : null}
+      {statusError ? <ErrorMessage>{statusError}</ErrorMessage> : null}
       {!loading && !error && orders.length === 0 ? (
         <p className="rounded-lg bg-white px-4 py-8 text-base text-stone-600" role="status">
           {emptyMessage(status)}

@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
+import { ErrorMessage } from '../../../components/ErrorMessage'
 import { useProduct } from '../../catalog/hooks/useProduct'
 import { ProductForm } from '../components/ProductForm'
 
@@ -14,9 +15,7 @@ export function ProductEditPage() {
       <h1 className="text-3xl font-semibold tracking-tight">Editar producto</h1>
       {loading ? <p className="text-base text-stone-600">Cargando el producto…</p> : null}
       {error ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800" role="alert">
-          {error}
-        </p>
+        <ErrorMessage>{error}</ErrorMessage>
       ) : null}
       {!loading && !error && !product ? (
         <p className="rounded-lg bg-white px-4 py-8 text-base text-stone-600" role="status">

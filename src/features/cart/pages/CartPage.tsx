@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { Button } from '../../../components/Button'
+import { Card } from '../../../components/Card'
 import { formatPrice } from '../../catalog/components/formatPrice'
 import { CartNotice } from '../components/CartNotice'
 import { useCart } from '../hooks/useCart'
@@ -23,7 +25,7 @@ export function CartPage() {
         <>
           <ul className="flex flex-col gap-4">
             {items.map((item) => (
-              <li className="flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-4" key={item.productId}>
+              <Card as="li" className="flex flex-col gap-3 p-4" key={item.productId}>
                 <h2 className="text-lg font-semibold">{item.name}</h2>
                 <p className="text-base text-stone-700">{formatPrice(item.price)}</p>
                 <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor={`cantidad-${item.productId}`}>
@@ -44,15 +46,15 @@ export function CartPage() {
                     value={item.quantity}
                   />
                 </label>
-                <button
+                <Button
                   aria-label={`Quitar ${item.name}`}
-                  className="h-11 rounded-lg border border-stone-300 text-base font-medium text-stone-800"
                   onClick={() => removeItem(item.productId)}
                   type="button"
+                  variant="secondary"
                 >
                   Quitar
-                </button>
-              </li>
+                </Button>
+              </Card>
             ))}
           </ul>
           <p className="text-lg font-semibold">Total {formatPrice(total)}</p>

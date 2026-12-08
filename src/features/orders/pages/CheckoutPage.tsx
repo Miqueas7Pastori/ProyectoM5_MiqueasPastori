@@ -1,5 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { Button } from '../../../components/Button'
+import { Card } from '../../../components/Card'
+import { ErrorMessage } from '../../../components/ErrorMessage'
+import { TextField } from '../../../components/TextField'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { formatPrice } from '../../catalog/components/formatPrice'
 import { useCart } from '../../cart/hooks/useCart'
@@ -96,73 +100,43 @@ export function CheckoutPage() {
       <h1 className="text-3xl font-semibold tracking-tight">Revisar compra</h1>
       <ul className="flex flex-col gap-3">
         {items.map((item) => (
-          <li className="rounded-2xl border border-stone-200 bg-white px-4 py-3" key={item.productId}>
+          <Card as="li" className="px-4 py-3" key={item.productId}>
             <h2 className="text-lg font-semibold">{item.name}</h2>
             <p className="text-base text-stone-700">
               Cantidad {item.quantity} · {formatPrice(item.price)}
             </p>
-          </li>
+          </Card>
         ))}
       </ul>
       <p className="text-lg font-semibold">Total {formatPrice(total)}</p>
       <form className="flex flex-col gap-4" noValidate onSubmit={(event) => void handleSubmit(event)}>
-        <div className="flex flex-col gap-1">
-          <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor="recipient-name">
-            Nombre de quien recibe
-            <input
-              aria-describedby={errors.recipientName ? 'recipient-name-error' : undefined}
-              aria-invalid={errors.recipientName ? true : undefined}
-              autoComplete="name"
-              className="h-11 rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900"
-              disabled={processing}
-              id="recipient-name"
-              onChange={(event) => setRecipientName(event.target.value)}
-              value={recipientName}
-            />
-          </label>
-          {errors.recipientName ? (
-            <span className="text-sm font-normal text-red-700" id="recipient-name-error">
-              {errors.recipientName}
-            </span>
-          ) : null}
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor="recipient-contact">
-            Email o teléfono
-            <input
-              aria-describedby={errors.contact ? 'recipient-contact-error' : undefined}
-              aria-invalid={errors.contact ? true : undefined}
-              autoComplete="email"
-              className="h-11 rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900"
-              disabled={processing}
-              id="recipient-contact"
-              onChange={(event) => setContact(event.target.value)}
-              value={contact}
-            />
-          </label>
-          {errors.contact ? (
-            <span className="text-sm font-normal text-red-700" id="recipient-contact-error">
-              {errors.contact}
-            </span>
-          ) : null}
-        </div>
+        <TextField
+          autoComplete="name"
+          disabled={processing}
+          error={errors.recipientName}
+          id="recipient-name"
+          label="Nombre de quien recibe"
+          onChange={setRecipientName}
+          value={recipientName}
+        />
+        <TextField
+          autoComplete="email"
+          disabled={processing}
+          error={errors.contact}
+          id="recipient-contact"
+          label="Email o teléfono"
+          onChange={setContact}
+          value={contact}
+        />
         {processing ? (
           <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm leading-relaxed text-teal-950" role="status">
             Procesando el pago…
           </p>
         ) : null}
-        {formError ? (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800" role="alert">
-            {formError}
-          </p>
-        ) : null}
-        <button
-          className="h-11 rounded-lg bg-teal-800 text-base font-medium text-white disabled:opacity-60"
-          disabled={processing}
-          type="submit"
-        >
+        {formError ? <ErrorMessage>{formError}</ErrorMessage> : null}
+        <Button disabled={processing} type="submit">
           {processing ? 'Procesando…' : 'Confirmar compra'}
-        </button>
+        </Button>
       </form>
       <p className="text-sm leading-relaxed text-stone-600">
         El pago es simulado. No pedimos el número de tarjeta.

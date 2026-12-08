@@ -1,4 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
+import { Card } from '../../../components/Card'
+import { ErrorMessage } from '../../../components/ErrorMessage'
 import { AddToCartButton } from '../../cart/components/AddToCartButton'
 import { CartNotice } from '../../cart/components/CartNotice'
 import { formatPrice } from '../components/formatPrice'
@@ -34,9 +36,7 @@ export function ProductPage() {
         </div>
       ) : null}
       {error ? (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800" role="alert">
-          {error}
-        </p>
+        <ErrorMessage>{error}</ErrorMessage>
       ) : null}
       {!loading && !error && !product ? (
         <p className="rounded-lg bg-white px-4 py-8 text-base text-stone-600" role="status">
@@ -44,7 +44,7 @@ export function ProductPage() {
         </p>
       ) : null}
       {!loading && !error && product ? (
-        <article className="grid grid-cols-1 gap-4 overflow-hidden rounded-2xl border border-stone-200 bg-white">
+        <Card as="article" className="grid grid-cols-1 gap-4 overflow-hidden">
           <ProductImage imageUrl={product.imageUrl} name={product.name} />
           <div className="flex flex-col gap-2 px-4 pb-5">
             <p className="text-xs font-medium uppercase tracking-wide text-teal-800">{product.category}</p>
@@ -57,7 +57,7 @@ export function ProductPage() {
             <CartNotice />
             <AddToCartButton product={product} />
           </div>
-        </article>
+        </Card>
       ) : null}
     </main>
   )
