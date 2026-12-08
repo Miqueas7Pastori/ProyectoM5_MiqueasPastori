@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import handler from './upload-url'
-import { signProductImage, UPLOAD_URL_TTL_SECONDS } from './signProductImage'
+import { signProductImage, UPLOAD_URL_TTL_SECONDS } from './_signProductImage'
 
 const signed = vi.hoisted(() => ({
   getSignedUrl: vi.fn(),

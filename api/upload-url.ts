@@ -1,4 +1,4 @@
-import { signProductImage } from './signProductImage'
+import { signProductImage } from './_signProductImage'
 
 type UploadRequest = {
   method?: string
