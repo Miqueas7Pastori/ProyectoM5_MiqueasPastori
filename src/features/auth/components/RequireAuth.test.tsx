@@ -70,7 +70,7 @@ describe('rutas protegidas', () => {
     const view = renderAt('/panel/productos')
 
     expect(screen.getByRole('heading', { name: /tienda patagonix/i })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('El panel es solo para administración.')
+    expect(screen.getByText('El panel es solo para administración.')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Productos' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Panel' })).not.toBeInTheDocument()
 

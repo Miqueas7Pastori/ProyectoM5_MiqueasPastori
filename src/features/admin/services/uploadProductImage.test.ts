@@ -1,71 +1,64 @@
+import { FirebaseError } from 'firebase/app'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { uploadProductImage } from './uploadProductImage'
 
-const fetchMock = vi.fn()
+const storage = vi.hoisted(() => ({
+  uploadBytes: vi.fn(),
+  getDownloadURL: vi.fn(),
+}))
 
-function jsonResponse(body: unknown, ok = true): Response {
-  return {
-    ok,
-    json: async () => body,
-  } as Response
-}
+vi.mock('firebase/storage', () => ({
+  ref: (_bucket: unknown, path: string) => ({ path }),
+  uploadBytes: (...args: unknown[]) => storage.uploadBytes(...args),
+  getDownloadURL: (...args: unknown[]) => storage.getDownloadURL(...args),
+}))
+
+vi.mock('../../../lib/firebase', () => ({
+  getFirebaseStorage: () => ({ kind: 'storage' }),
+}))
 
 describe('uploadProductImage', () => {
   beforeEach(() => {
-    fetchMock.mockReset()
-    vi.stubGlobal('fetch', fetchMock)
+    storage.uploadBytes.mockReset()
+    storage.getDownloadURL.mockReset()
   })
 
-  it('rechaza un tipo que no es imagen sin llamar a la function', async () => {
+  it('rechaza un tipo que no es imagen sin subir nada', async () => {
     const file = new File(['nota'], 'nota.txt', { type: 'text/plain' })
 
     await expect(uploadProductImage(file)).rejects.toThrow('Elegí una imagen JPEG, PNG, WebP o GIF.')
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(storage.uploadBytes).not.toHaveBeenCalled()
   })
 
-  it('avisa si la function falla y no hace el PUT', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'no' }, false))
+  it('avisa si Storage rechaza la sesión o las reglas', async () => {
+    storage.uploadBytes.mockRejectedValue(new FirebaseError('storage/unauthorized', 'denied'))
     const file = new File(['foto'], 'mate.png', { type: 'image/png' })
 
-    await expect(uploadProductImage(file)).rejects.toThrow('No pudimos preparar la subida.')
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/upload-url')
+    await expect(uploadProductImage(file)).rejects.toThrow(
+      'No pudimos subir la imagen. Publicá storage.rules e iniciá sesión.',
+    )
+    expect(storage.getDownloadURL).not.toHaveBeenCalled()
   })
 
-  it('avisa si el PUT a S3 falla', async () => {
-    fetchMock
-      .mockResolvedValueOnce(
-        jsonResponse({
-          uploadUrl: 'https://s3.example/signed',
-          imageUrl: 'https://patagonix.s3.sa-east-1.amazonaws.com/products/mate.png',
-          contentType: 'image/png',
-        }),
-      )
-      .mockResolvedValueOnce(jsonResponse({}, false))
+  it('avisa si la subida falla por otro motivo', async () => {
+    storage.uploadBytes.mockRejectedValue(new Error('network'))
     const file = new File(['foto'], 'mate.png', { type: 'image/png' })
 
     await expect(uploadProductImage(file)).rejects.toThrow('No pudimos subir la imagen.')
-    expect(fetchMock.mock.calls[1][0]).toBe('https://s3.example/signed')
-    expect(fetchMock.mock.calls[1][1]).toMatchObject({
-      method: 'PUT',
-      headers: { 'Content-Type': 'image/png' },
-      body: file,
-    })
   })
 
-  it('devuelve el imageUrl público cuando el PUT sale bien', async () => {
-    const imageUrl = 'https://patagonix.s3.sa-east-1.amazonaws.com/products/mate.png'
-    fetchMock
-      .mockResolvedValueOnce(
-        jsonResponse({
-          uploadUrl: 'https://s3.example/signed',
-          imageUrl,
-          contentType: 'image/png',
-        }),
-      )
-      .mockResolvedValueOnce(jsonResponse({}))
+  it('guarda la imagen en products y devuelve la URL de descarga', async () => {
+    const imageUrl = 'https://firebasestorage.googleapis.com/v0/b/patagonix/o/products%2Fmate.png?alt=media'
+    storage.uploadBytes.mockResolvedValue(undefined)
+    storage.getDownloadURL.mockResolvedValue(imageUrl)
     const file = new File(['foto'], 'mate.png', { type: 'image/png' })
 
     await expect(uploadProductImage(file)).resolves.toBe(imageUrl)
+
+    const [storageRef, body, metadata] = storage.uploadBytes.mock.calls[0]
+    expect(storageRef.path).toMatch(/^products\/.+\.png$/)
+    expect(body).toBe(file)
+    expect(metadata).toEqual({ contentType: 'image/png' })
+    expect(storage.getDownloadURL).toHaveBeenCalledWith(storageRef)
   })
 })

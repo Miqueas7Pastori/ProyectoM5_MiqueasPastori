@@ -1,6 +1,7 @@
 import { initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app'
 import { getAuth, setPersistence, browserLocalPersistence, type Auth } from 'firebase/auth'
 import { getFirestore, type Firestore } from 'firebase/firestore'
+import { getStorage, type FirebaseStorage } from 'firebase/storage'
 
 const firebaseEnvNames = [
   'VITE_FIREBASE_API_KEY',
@@ -41,6 +42,7 @@ const firebaseOptions: FirebaseOptions = {
 let firebaseApp: FirebaseApp | null = null
 let firebaseAuth: Auth | null = null
 let firestore: Firestore | null = null
+let storage: FirebaseStorage | null = null
 
 function getFirebaseApp(): FirebaseApp {
   if (firebaseConfigError) {
@@ -74,4 +76,12 @@ export function getFirestoreDb(): Firestore {
   }
 
   return firestore
+}
+
+export function getFirebaseStorage(): FirebaseStorage {
+  if (!storage) {
+    storage = getStorage(getFirebaseApp())
+  }
+
+  return storage
 }
