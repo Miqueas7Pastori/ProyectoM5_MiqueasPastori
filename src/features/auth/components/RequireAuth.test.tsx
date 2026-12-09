@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../../../app/App'
 import { CartProvider } from '../../cart/context/CartContext'
+import { LibraryProvider } from '../../library/context/LibraryContext'
 import type { User } from '../../../types'
 
 const auth = vi.hoisted(() => ({
@@ -41,9 +42,11 @@ const admin: User = {
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <CartProvider>
-        <App />
-      </CartProvider>
+      <LibraryProvider>
+        <CartProvider>
+          <App />
+        </CartProvider>
+      </LibraryProvider>
     </MemoryRouter>,
   )
 }

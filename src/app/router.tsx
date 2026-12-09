@@ -14,6 +14,7 @@ import { ProductPage } from '../features/catalog/pages/ProductPage'
 import { CheckoutPage } from '../features/orders/pages/CheckoutPage'
 import { OrderPage } from '../features/orders/pages/OrderPage'
 import { OrdersPage } from '../features/orders/pages/OrdersPage'
+import { LibraryPage } from '../features/library/pages/LibraryPage'
 import { HomePage } from './HomePage'
 import { StoreLayout } from './StoreLayout'
 
@@ -24,6 +25,8 @@ export function AppRouter() {
         <Route path="/" element={<HomePage />} />
         <Route path="/producto/:productId" element={<ProductPage />} />
         <Route path="/carrito" element={<CartPage />} />
+        <Route path="/vistos" element={<LibraryPage list="recent" />} />
+        <Route path="/favoritos" element={<LibraryPage list="favorites" />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/registro" element={<RegisterPage />} />
         <Route element={<RequireAuth />}>

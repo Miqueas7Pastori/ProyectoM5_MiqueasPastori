@@ -19,6 +19,12 @@ export function StoreHeader() {
           >
             Carrito ({unitCount})
           </Link>
+          <Link className="inline-flex h-11 items-center text-sm font-medium text-teal-800" to="/vistos">
+            Vistos
+          </Link>
+          <Link className="inline-flex h-11 items-center text-sm font-medium text-teal-800" to="/favoritos">
+            Favoritos
+          </Link>
           {loading ? (
             <p className="text-sm text-stone-500">Revisando sesión…</p>
           ) : user ? (

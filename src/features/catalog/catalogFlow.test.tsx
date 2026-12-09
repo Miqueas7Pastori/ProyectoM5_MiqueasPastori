@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HomePage } from '../../app/HomePage'
 import { CartProvider } from '../cart/context/CartContext'
+import { LibraryProvider } from '../library/context/LibraryContext'
 import { ProductPage } from './pages/ProductPage'
 
 vi.mock('../auth/hooks/useAuth', () => ({
@@ -45,6 +46,7 @@ vi.mock('firebase/firestore', () => ({
   where: (field: string, _op: string, value: unknown) => ({ type: 'where', field, value }),
   orderBy: (field: string) => ({ type: 'orderBy', field }),
   limit: (count: number) => ({ type: 'limit', count }),
+  startAfter: (cursor: unknown) => ({ type: 'startAfter', cursor }),
   onSnapshot,
 }))
 
@@ -115,12 +117,14 @@ function emit(target: QueryTarget | DocTarget, onNext: (snapshot: unknown) => vo
 function renderCatalog(path = '/') {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <CartProvider>
+      <LibraryProvider>
+        <CartProvider>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/producto/:productId" element={<ProductPage />} />
         </Routes>
-      </CartProvider>
+        </CartProvider>
+      </LibraryProvider>
     </MemoryRouter>,
   )
 }

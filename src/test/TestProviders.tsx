@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { AuthProvider } from '../features/auth/context/AuthContext'
 import { CartProvider } from '../features/cart/context/CartContext'
+import { LibraryProvider } from '../features/library/context/LibraryContext'
 
 type TestProvidersProps = {
   children: ReactNode
@@ -12,7 +13,9 @@ export function TestProviders({ children, initialEntries = ['/'] }: TestProvider
   return (
     <MemoryRouter initialEntries={initialEntries}>
       <AuthProvider>
-        <CartProvider>{children}</CartProvider>
+        <LibraryProvider>
+          <CartProvider>{children}</CartProvider>
+        </LibraryProvider>
       </AuthProvider>
     </MemoryRouter>
   )

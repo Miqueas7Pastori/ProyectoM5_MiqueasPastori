@@ -1,5 +1,6 @@
+import { startAfter, type QueryDocumentSnapshot } from 'firebase/firestore'
 import { describe, expect, it } from 'vitest'
-import { ALL_CATEGORIES, adminProductQueryConstraints, categoryFilterOf, productQueryConstraints } from './productService'
+import { ALL_CATEGORIES, PRODUCT_PAGE_SIZE, adminProductQueryConstraints, categoryFilterOf, productQueryConstraints } from './productService'
 
 describe('categoryFilterOf', () => {
   it('no filtra cuando la opción es todas', () => {
@@ -14,20 +15,30 @@ describe('categoryFilterOf', () => {
 })
 
 describe('productQueryConstraints', () => {
-  it('arma la consulta de todas sin where', () => {
+  it('arma la primera página de todas con orden y un tope', () => {
     const constraints = productQueryConstraints(ALL_CATEGORIES)
     const kinds = constraints.map((constraint) => constraint.type)
 
+    expect(kinds).toEqual(['orderBy', 'limit'])
     expect(kinds).not.toContain('where')
-    expect(kinds).toContain('orderBy')
+    expect(kinds).not.toContain('startAfter')
   })
 
-  it('agrega where de categoría y no ordena por otro campo en el servidor', () => {
+  it('filtra la categoría, ordena por nombre y pide una fila de más para saber si hay otra página', () => {
     const constraints = productQueryConstraints('Mates')
     const kinds = constraints.map((constraint) => constraint.type)
 
-    expect(kinds[0]).toBe('where')
-    expect(kinds).not.toContain('orderBy')
+    expect(kinds).toEqual(['where', 'orderBy', 'limit'])
+  })
+
+  it('continúa después del último documento de la página anterior', () => {
+    const cursor = { id: 'cursor' } as QueryDocumentSnapshot
+    const constraints = productQueryConstraints(ALL_CATEGORIES, cursor)
+    const kinds = constraints.map((constraint) => constraint.type)
+
+    expect(kinds).toEqual(['orderBy', 'startAfter', 'limit'])
+    expect(constraints[1]).toEqual(startAfter(cursor))
+    expect(PRODUCT_PAGE_SIZE).toBe(8)
   })
 })
 

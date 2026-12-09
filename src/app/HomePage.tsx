@@ -7,6 +7,7 @@ import { ProductSearch } from '../features/catalog/components/ProductSearch'
 import { SEARCH_DEBOUNCE_MS, useDebounce } from '../features/catalog/hooks/useDebounce'
 import { useProducts } from '../features/catalog/hooks/useProducts'
 import { productsMatchingName } from '../features/catalog/services/productSearch'
+import { LibraryPreview } from '../features/library/components/LibraryPreview'
 import { ALL_CATEGORIES } from '../features/catalog/services/productService'
 
 function catalogEmptyMessage(category: string, query: string): string {
@@ -22,7 +23,19 @@ function catalogEmptyMessage(category: string, query: string): string {
 }
 
 export function HomePage() {
-  const { products, loading, error, category, categories, setCategory } = useProducts()
+  const {
+    products,
+    loading,
+    error,
+    category,
+    categories,
+    setCategory,
+    page = 1,
+    hasNext = false,
+    hasPrevious = false,
+    goNext,
+    goPrevious,
+  } = useProducts()
   const [query, setQuery] = useState('')
   const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS)
   const visibleProducts = productsMatchingName(products, debouncedQuery)
@@ -43,6 +56,28 @@ export function HomePage() {
         loading={loading}
         products={visibleProducts}
       />
+      {hasPrevious || hasNext ? (
+        <nav aria-label="Páginas del catálogo" className="flex items-center justify-between gap-3">
+          <button
+            className="h-11 rounded-lg border border-stone-300 bg-white px-4 text-base font-medium text-stone-800 disabled:opacity-60"
+            disabled={!hasPrevious}
+            onClick={goPrevious}
+            type="button"
+          >
+            Anterior
+          </button>
+          <p className="text-sm text-stone-600">Página {page}</p>
+          <button
+            className="h-11 rounded-lg border border-stone-300 bg-white px-4 text-base font-medium text-stone-800 disabled:opacity-60"
+            disabled={!hasNext}
+            onClick={goNext}
+            type="button"
+          >
+            Siguiente
+          </button>
+        </nav>
+      ) : null}
+      <LibraryPreview />
     </main>
   )
 }

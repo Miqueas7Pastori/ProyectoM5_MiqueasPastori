@@ -41,6 +41,11 @@ describe('useProducts', () => {
     })
 
     expect(unsubscribe).toHaveBeenCalledOnce()
-    expect(subscribeToProducts).toHaveBeenLastCalledWith('Mates', expect.any(Function), expect.any(Function))
+    expect(subscribeToProducts).toHaveBeenLastCalledWith(
+      'Mates',
+      expect.any(Function),
+      expect.any(Function),
+      null,
+    )
   })
 })

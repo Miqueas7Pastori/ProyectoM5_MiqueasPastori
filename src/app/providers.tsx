@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { AuthProvider } from '../features/auth/context/AuthContext'
 import { CartProvider } from '../features/cart/context/CartContext'
+import { LibraryProvider } from '../features/library/context/LibraryContext'
 
 type AppProvidersProps = {
   children: ReactNode
@@ -9,7 +10,9 @@ type AppProvidersProps = {
 export function AppProviders({ children }: AppProvidersProps) {
   return (
     <AuthProvider>
-      <CartProvider>{children}</CartProvider>
+      <LibraryProvider>
+        <CartProvider>{children}</CartProvider>
+      </LibraryProvider>
     </AuthProvider>
   )
 }

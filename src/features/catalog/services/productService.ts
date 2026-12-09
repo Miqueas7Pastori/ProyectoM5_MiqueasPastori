@@ -6,16 +6,24 @@ import {
   onSnapshot,
   orderBy,
   query,
+  startAfter,
   where,
   type DocumentData,
   type QueryConstraint,
+  type QueryDocumentSnapshot,
   type Unsubscribe,
 } from 'firebase/firestore'
 import { firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
 import type { Product } from '../../../types'
 
 export const PRODUCT_LIST_LIMIT = 24
+export const PRODUCT_PAGE_SIZE = 8
 export const ALL_CATEGORIES = 'todas'
+
+export type ProductPageInfo = {
+  hasNext: boolean
+  nextCursor: QueryDocumentSnapshot | null
+}
 
 export function categoryFilterOf(category: string): string | null {
   const value = category.trim()
@@ -26,7 +34,10 @@ export function categoryFilterOf(category: string): string | null {
   return value
 }
 
-export function productQueryConstraints(category: string): QueryConstraint[] {
+export function productQueryConstraints(
+  category: string,
+  cursor?: QueryDocumentSnapshot | null,
+): QueryConstraint[] {
   const filter = categoryFilterOf(category)
   const constraints: QueryConstraint[] = []
 
@@ -34,11 +45,11 @@ export function productQueryConstraints(category: string): QueryConstraint[] {
     constraints.push(where('category', '==', filter))
   }
 
-  if (!filter) {
-    constraints.push(orderBy('name'))
+  constraints.push(orderBy('name'))
+  if (cursor) {
+    constraints.push(startAfter(cursor))
   }
-
-  constraints.push(limit(PRODUCT_LIST_LIMIT))
+  constraints.push(limit(PRODUCT_PAGE_SIZE + 1))
   return constraints
 }
 
@@ -65,6 +76,10 @@ function toCatalogError(error: unknown, fallback = 'No pudimos cargar los produc
     return 'No pudimos leer los productos. Publicá firestore.rules para abrir la lectura del catálogo.'
   }
 
+  if (error instanceof FirebaseError && error.code === 'failed-precondition') {
+    return 'Falta el índice de categoría y nombre. Publicalo con firestore.indexes.json.'
+  }
+
   if (error instanceof FirebaseError && (error.code === 'unavailable' || error.code === 'deadline-exceeded')) {
     return `${fallback} Revisá tu conexión.`
   }
@@ -78,8 +93,9 @@ function byName(left: Product, right: Product): number {
 
 export function subscribeToProducts(
   category: string,
-  onChange: (products: Product[]) => void,
+  onChange: (products: Product[], page: ProductPageInfo) => void,
   onError: (message: string) => void,
+  cursor: QueryDocumentSnapshot | null = null,
 ): Unsubscribe {
   if (firebaseConfigError) {
     onError('No se puede mostrar el catálogo hasta configurar Firebase.')
@@ -88,14 +104,18 @@ export function subscribeToProducts(
 
   const productsQuery = query(
     collection(getFirestoreDb(), 'products'),
-    ...productQueryConstraints(category),
+    ...productQueryConstraints(category, cursor),
   )
 
   return onSnapshot(
     productsQuery,
     (snapshot) => {
-      const products = snapshot.docs.map((product) => toProduct(product.id, product.data()))
-      onChange(products.sort(byName))
+      const visible = snapshot.docs.slice(0, PRODUCT_PAGE_SIZE)
+      const products = visible.map((product) => toProduct(product.id, product.data()))
+      onChange(products.sort(byName), {
+        hasNext: snapshot.docs.length > PRODUCT_PAGE_SIZE,
+        nextCursor: visible.at(-1) ?? null,
+      })
     },
     (error) => {
       onError(toCatalogError(error))

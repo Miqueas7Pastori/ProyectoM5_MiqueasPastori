@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CartProvider } from '../features/cart/context/CartContext'
+import { LibraryProvider } from '../features/library/context/LibraryContext'
 import type { Product } from '../types'
 import { HomePage } from './HomePage'
 
@@ -68,9 +69,11 @@ describe('HomePage', () => {
   it('no recorta la lista en cada letra y a los 300 ms matchea el nombre', () => {
     render(
       <MemoryRouter>
-        <CartProvider>
-          <HomePage />
-        </CartProvider>
+        <LibraryProvider>
+          <CartProvider>
+            <HomePage />
+          </CartProvider>
+        </LibraryProvider>
       </MemoryRouter>,
     )
 
@@ -97,9 +100,11 @@ describe('HomePage', () => {
   it('avisa cuando el texto no coincide con ningún nombre', () => {
     render(
       <MemoryRouter>
-        <CartProvider>
-          <HomePage />
-        </CartProvider>
+        <LibraryProvider>
+          <CartProvider>
+            <HomePage />
+          </CartProvider>
+        </LibraryProvider>
       </MemoryRouter>,
     )
 

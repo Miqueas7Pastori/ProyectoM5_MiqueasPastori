@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Card } from '../../../components/Card'
 import { EmptyState } from '../../../components/EmptyState'
@@ -8,6 +9,8 @@ import { CartNotice } from '../../cart/components/CartNotice'
 import { formatPrice } from '../components/formatPrice'
 import { ProductImage } from '../components/ProductImage'
 import { useProduct } from '../hooks/useProduct'
+import { FavoriteButton } from '../../library/components/FavoriteButton'
+import { useLibrary } from '../../library/context/LibraryContext'
 
 function stockLabel(stock: number): string {
   if (stock <= 0) {
@@ -24,6 +27,17 @@ function stockLabel(stock: number): string {
 export function ProductPage() {
   const { productId = '' } = useParams()
   const { product, loading, error } = useProduct(productId)
+  const { remember } = useLibrary()
+  const seenId = useRef('')
+
+  useEffect(() => {
+    if (!product || seenId.current === product.id) {
+      return
+    }
+
+    seenId.current = product.id
+    remember(product)
+  }, [product, remember])
 
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-8">
@@ -45,6 +59,7 @@ export function ProductPage() {
             </p>
             <p className="text-base text-stone-700">{stockLabel(product.stock)}</p>
             <CartNotice />
+            <FavoriteButton product={product} />
             <AddToCartButton product={product} />
           </div>
         </Card>

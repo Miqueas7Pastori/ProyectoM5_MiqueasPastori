@@ -6,6 +6,7 @@ import { StoreHeader } from '../../../app/StoreHeader'
 import { CatalogView } from '../../catalog/components/CatalogView'
 import { ProductPage } from '../../catalog/pages/ProductPage'
 import type { Product } from '../../../types'
+import { LibraryProvider } from '../../library/context/LibraryContext'
 import { CartProvider } from '../context/CartContext'
 import { CartPage } from './CartPage'
 
@@ -40,6 +41,7 @@ function Frame({ children }: { children: ReactNode }) {
 
 function renderShop(path = '/') {
   return render(
+    <LibraryProvider>
     <CartProvider>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
@@ -69,7 +71,8 @@ function renderShop(path = '/') {
           />
         </Routes>
       </MemoryRouter>
-    </CartProvider>,
+    </CartProvider>
+    </LibraryProvider>,
   )
 }
 

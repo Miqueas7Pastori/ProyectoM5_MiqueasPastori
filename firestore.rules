@@ -43,6 +43,30 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
+    match /recent/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
+        && request.resource.data.items is list
+        && request.resource.data.updatedAt is string;
+
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /favorites/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
+        && request.resource.data.items is list
+        && request.resource.data.updatedAt is string;
+
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
     match /orders/{orderId} {
       allow read: if request.auth != null
         && (resource.data.userId == request.auth.uid || isAdmin());
