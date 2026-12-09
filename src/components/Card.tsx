@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-export const cardClass = 'rounded-2xl border border-stone-200 bg-white'
+export const cardClass = 'overflow-hidden rounded-xl bg-surface transition duration-200 hover:bg-surface-2'
 
 type CardProps = {
   as?: 'li' | 'article' | 'div'

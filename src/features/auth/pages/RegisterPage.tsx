@@ -15,7 +15,7 @@ export function RegisterPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-col px-4 py-8">
       <h1 className="text-3xl font-semibold tracking-tight">Crear cuenta</h1>
-      <p className="mt-2 text-base leading-relaxed text-stone-600">
+      <p className="mt-2 text-base leading-relaxed text-muted">
         Creá la cuenta con email o entrá con Google. El perfil arranca como cliente.
       </p>
       <div className="mt-6">

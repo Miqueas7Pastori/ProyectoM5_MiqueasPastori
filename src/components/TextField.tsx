@@ -1,5 +1,5 @@
 export const controlClass =
-  'h-11 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900'
+  'h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-base text-ink outline-none ring-accent focus:ring-2'
 
 type TextFieldProps = {
   id: string
@@ -30,7 +30,7 @@ export function TextField({
 
   return (
     <div className="flex flex-col gap-1">
-      <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor={id}>
+      <label className="flex flex-col gap-1 text-sm font-medium text-muted" htmlFor={id}>
         {label}
         <input
           aria-describedby={error ? errorId : undefined}
@@ -47,7 +47,7 @@ export function TextField({
         />
       </label>
       {error ? (
-        <span className="text-sm font-normal text-red-700" id={errorId}>
+        <span className="text-sm font-normal text-danger" id={errorId}>
           {error}
         </span>
       ) : null}

@@ -8,7 +8,7 @@ export function FavoriteButton({ product }: { product: Product }) {
   return (
     <button
       aria-pressed={saved}
-      className="h-11 w-full rounded-lg border border-stone-300 bg-white px-4 text-base font-medium text-stone-800"
+      className="h-11 w-full rounded-lg border border-line bg-surface px-4 text-base font-medium text-ink"
       onClick={() => toggleFavorite(product)}
       type="button"
     >

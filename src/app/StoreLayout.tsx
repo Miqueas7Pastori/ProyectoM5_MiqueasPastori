@@ -6,18 +6,18 @@ export function StoreLayout() {
   const { configError, profileError } = useAuth()
 
   return (
-    <div className="min-h-dvh bg-stone-50 text-stone-900">
+    <div className="min-h-dvh bg-canvas text-ink">
       <StoreHeader />
       {configError ? (
         <p
-          className="mx-auto max-w-5xl break-words px-4 pt-4 text-sm leading-relaxed text-amber-950"
+          className="mx-auto max-w-6xl break-words px-4 pt-4 text-sm leading-relaxed text-ink"
           role="status"
         >
           {configError}
         </p>
       ) : null}
       {profileError ? (
-        <p className="mx-auto max-w-5xl break-words px-4 pt-4 text-sm leading-relaxed text-red-800" role="alert">
+        <p className="mx-auto max-w-6xl break-words px-4 pt-4 text-sm leading-relaxed text-danger" role="alert">
           {profileError}
         </p>
       ) : null}

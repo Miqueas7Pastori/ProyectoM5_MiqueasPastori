@@ -11,13 +11,13 @@ function Preview({ title, href, items }: { title: string; href: string; items: S
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">{title}</h2>
-        <Link className="text-sm font-medium text-teal-800" to={href}>
+        <Link className="text-sm font-medium text-accent" to={href}>
           Ver lista
         </Link>
       </div>
       <ul className="flex flex-col gap-1">
         {items.slice(0, 4).map((item) => (
-          <li className="text-base text-stone-700" key={item.productId}>
+          <li className="text-base text-muted" key={item.productId}>
             <Link to={`/producto/${item.productId}`}>{item.name}</Link>
           </li>
         ))}

@@ -132,18 +132,18 @@ export function AuthForm({ mode }: AuthFormProps) {
         Continuar con Google
       </Button>
 
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-muted">
         {isRegister ? (
           <>
             ¿Ya tenés cuenta?{' '}
-            <Link className="inline-flex h-11 items-center font-medium text-teal-800" state={location.state} to="/login">
+            <Link className="inline-flex h-11 items-center font-medium text-accent" state={location.state} to="/login">
               Ingresar
             </Link>
           </>
         ) : (
           <>
             ¿No tenés cuenta?{' '}
-            <Link className="inline-flex h-11 items-center font-medium text-teal-800" state={location.state} to="/registro">
+            <Link className="inline-flex h-11 items-center font-medium text-accent" state={location.state} to="/registro">
               Crear cuenta
             </Link>
           </>

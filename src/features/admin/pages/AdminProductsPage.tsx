@@ -37,13 +37,13 @@ function ProductRow({ product, confirming, deleting, onAsk, onCancel, onConfirm 
   return (
     <Card as="li" className="flex flex-col gap-2 px-4 py-3">
       <h2 className="text-lg font-semibold break-words">{product.name}</h2>
-      <p className="text-base text-stone-800">{formatPrice(product.price)}</p>
-      <p className="text-base text-stone-700">{product.category}</p>
-      <p className="text-base text-stone-700">Stock {product.stock}</p>
-      <p className="text-base text-stone-700">{imageLabel(product.imageUrl)}</p>
+      <p className="text-base text-ink">{formatPrice(product.price)}</p>
+      <p className="text-base text-muted">{product.category}</p>
+      <p className="text-base text-muted">Stock {product.stock}</p>
+      <p className="text-base text-muted">{imageLabel(product.imageUrl)}</p>
       {confirming ? (
         <div className="flex flex-col gap-2">
-          <p className="text-base leading-relaxed text-stone-800">
+          <p className="text-base leading-relaxed text-ink">
             ¿Eliminar {product.name}? Las compras ya hechas siguen con el nombre y el precio de ese momento.
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -63,7 +63,7 @@ function ProductRow({ product, confirming, deleting, onAsk, onCancel, onConfirm 
       ) : (
         <div className="flex flex-col gap-2 sm:flex-row">
           <Link
-            className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-stone-300 px-4 text-base font-medium text-stone-800 sm:w-auto"
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-line px-4 text-base font-medium text-ink sm:w-auto"
             to={`/panel/productos/${product.id}/editar`}
           >
             Editar
@@ -100,18 +100,18 @@ export function AdminProductsPage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8">
+    <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-3xl font-semibold tracking-tight">Productos</h1>
         <Link
-          className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-teal-800 px-4 text-base font-medium text-white sm:w-auto"
+          className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-cta px-4 text-base font-medium text-cta-ink sm:w-auto"
           to="/panel/productos/nuevo"
         >
           Nuevo producto
         </Link>
       </div>
       {notice ? (
-        <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm leading-relaxed text-teal-950" role="status">
+        <p className="rounded-lg bg-surface-2 px-3 py-2 text-sm leading-relaxed text-ink" role="status">
           {notice}
         </p>
       ) : null}

@@ -10,7 +10,7 @@ export function ProductImage({ name, imageUrl }: ProductImageProps) {
 
   if (!imageUrl || failed) {
     return (
-      <div className="flex aspect-square items-center justify-center bg-stone-200 text-sm text-stone-500">
+      <div className="flex aspect-[16/10] items-center justify-center bg-surface-2 text-sm text-muted">
         Sin foto
       </div>
     )
@@ -19,7 +19,7 @@ export function ProductImage({ name, imageUrl }: ProductImageProps) {
   return (
     <img
       alt={name}
-      className="aspect-square w-full object-cover"
+      className="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-[1.03]"
       onError={() => setFailed(true)}
       src={imageUrl}
     />

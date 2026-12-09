@@ -24,8 +24,8 @@ export function LibraryPage({ list }: LibraryPageProps) {
   const items = list === 'recent' ? recent : favorites
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8">
-      <Link className="inline-flex h-11 items-center text-base font-medium text-teal-800" to="/">
+    <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8">
+      <Link className="inline-flex h-11 items-center text-base font-medium text-accent" to="/">
         Volver al catálogo
       </Link>
       <h1 className="text-3xl font-semibold tracking-tight">{text.title}</h1>

@@ -24,8 +24,8 @@ export function CategoryFilter({ category, categories, onChange }: CategoryFilte
             aria-pressed={selected}
             className={
               selected
-                ? 'h-11 shrink-0 rounded-full bg-teal-800 px-4 text-sm font-medium text-white'
-                : 'h-11 shrink-0 rounded-full border border-stone-300 bg-white px-4 text-sm font-medium text-stone-800'
+                ? 'h-11 shrink-0 rounded-full bg-cta px-4 text-sm font-medium text-cta-ink'
+                : 'h-11 shrink-0 rounded-full border border-line bg-surface px-4 text-sm font-medium text-ink'
             }
             key={option}
             onClick={() => onChange(option)}

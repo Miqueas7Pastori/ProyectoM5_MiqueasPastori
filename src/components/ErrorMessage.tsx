@@ -6,7 +6,7 @@ type ErrorMessageProps = {
 
 export function ErrorMessage({ children }: ErrorMessageProps) {
   return (
-    <p className="rounded-lg bg-red-50 px-3 py-2 text-sm leading-relaxed text-red-800" role="alert">
+    <p className="rounded-lg bg-danger-bg px-3 py-2 text-sm leading-relaxed text-danger" role="alert">
       {children}
     </p>
   )

@@ -27,7 +27,7 @@ export function OrdersPage() {
               >
                 <h2 className="text-base font-semibold">{formatOrderDate(order.createdAt)}</h2>
                 <p className="text-lg font-semibold">Total {formatPrice(order.total)}</p>
-                <p className="text-base text-stone-700">{orderStatusLabel(order.status)}</p>
+                <p className="text-base text-muted">{orderStatusLabel(order.status)}</p>
               </Link>
             </li>
           ))}

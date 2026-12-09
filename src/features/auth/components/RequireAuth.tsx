@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 
 function SessionStatus() {
-  return <p className="px-4 py-8 text-sm text-stone-500">Revisando sesión…</p>
+  return <p className="px-4 py-8 text-sm text-muted">Revisando sesión…</p>
 }
 
 type RequireAuthProps = {

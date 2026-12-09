@@ -16,7 +16,7 @@ export function CartPage() {
       {items.length === 0 ? (
         <EmptyState>
           <p>El carrito está vacío.</p>
-          <Link className="inline-flex h-11 items-center text-base font-medium text-teal-800" to="/">
+          <Link className="inline-flex h-11 items-center text-base font-medium text-accent" to="/">
             Ir al catálogo
           </Link>
         </EmptyState>
@@ -26,11 +26,11 @@ export function CartPage() {
             {items.map((item) => (
               <Card as="li" className="flex flex-col gap-3 p-4" key={item.productId}>
                 <h2 className="text-lg font-semibold break-words">{item.name}</h2>
-                <p className="text-base text-stone-700">{formatPrice(item.price)}</p>
-                <label className="flex min-w-0 flex-col gap-1 break-words text-sm font-medium text-stone-700" htmlFor={`cantidad-${item.productId}`}>
+                <p className="text-base text-muted">{formatPrice(item.price)}</p>
+                <label className="flex min-w-0 flex-col gap-1 break-words text-sm font-medium text-muted" htmlFor={`cantidad-${item.productId}`}>
                   Cantidad de {item.name}
                   <input
-                    className="h-11 w-24 rounded-lg border border-stone-300 bg-white px-3 text-base text-stone-900"
+                    className="h-11 w-24 rounded-lg border border-line bg-surface px-3 text-base text-ink"
                     id={`cantidad-${item.productId}`}
                     inputMode="numeric"
                     min={1}
@@ -58,7 +58,7 @@ export function CartPage() {
           </ul>
           <p className="text-lg font-semibold">Total {formatPrice(total)}</p>
           <Link
-            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-teal-800 px-4 text-base font-medium text-white"
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-cta px-4 text-base font-medium text-cta-ink"
             to="/checkout"
           >
             Revisar compra

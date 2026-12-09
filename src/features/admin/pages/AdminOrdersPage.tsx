@@ -35,10 +35,10 @@ function OrderCard({
   return (
     <Card as="li" className="flex flex-col gap-2 px-4 py-3">
       <h2 className="break-all text-lg font-semibold">Cliente {order.userId}</h2>
-      <p className="text-base text-stone-800">{formatOrderDate(order.createdAt)}</p>
-      <p className="text-base font-semibold text-stone-900">Total {formatPrice(order.total)}</p>
-      <p className="text-base text-stone-700">{orderStatusLabel(order.status)}</p>
-      <label className="flex min-w-0 flex-col gap-1 break-all text-sm font-medium text-stone-700" htmlFor={`order-status-${order.id}`}>
+      <p className="text-base text-ink">{formatOrderDate(order.createdAt)}</p>
+      <p className="text-base font-semibold text-ink">Total {formatPrice(order.total)}</p>
+      <p className="text-base text-muted">{orderStatusLabel(order.status)}</p>
+      <label className="flex min-w-0 flex-col gap-1 break-all text-sm font-medium text-muted" htmlFor={`order-status-${order.id}`}>
         Cambiar estado de {order.id}
         <select
           className={selectClass}
@@ -83,9 +83,9 @@ export function AdminOrdersPage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8">
+    <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8">
       <h1 className="text-3xl font-semibold tracking-tight">Órdenes</h1>
-      <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor="admin-order-status">
+      <label className="flex flex-col gap-1 text-sm font-medium text-muted" htmlFor="admin-order-status">
         Estado
         <select
           className={selectClass}

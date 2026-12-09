@@ -41,12 +41,15 @@ export function HomePage() {
   const visibleProducts = productsMatchingName(products, debouncedQuery)
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8">
+    <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
       <RouteNotice />
-      <div>
-        <p className="text-sm font-medium uppercase tracking-wider text-teal-800">Retail</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight">Tienda Patagonix</h1>
-      </div>
+      <section className="overflow-hidden rounded-2xl bg-surface px-6 py-10 sm:px-10 sm:py-14">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">Tienda</p>
+        <h1 className="mt-3 max-w-xl text-4xl font-semibold tracking-tight sm:text-6xl">Tienda Patagonix</h1>
+        <p className="mt-4 max-w-lg text-base leading-relaxed text-muted">
+          Mirá el catálogo, armá el carrito y confirmá la compra. El pago de esta demo es simulado.
+        </p>
+      </section>
       <CategoryFilter categories={categories} category={category} onChange={setCategory} />
       <ProductSearch onChange={setQuery} value={query} />
       <CartNotice />
@@ -59,16 +62,16 @@ export function HomePage() {
       {hasPrevious || hasNext ? (
         <nav aria-label="Páginas del catálogo" className="flex items-center justify-between gap-3">
           <button
-            className="h-11 rounded-lg border border-stone-300 bg-white px-4 text-base font-medium text-stone-800 disabled:opacity-60"
+            className="h-11 rounded-lg border border-line bg-surface px-4 text-base font-medium text-ink disabled:opacity-60"
             disabled={!hasPrevious}
             onClick={goPrevious}
             type="button"
           >
             Anterior
           </button>
-          <p className="text-sm text-stone-600">Página {page}</p>
+          <p className="text-sm text-muted">Página {page}</p>
           <button
-            className="h-11 rounded-lg border border-stone-300 bg-white px-4 text-base font-medium text-stone-800 disabled:opacity-60"
+            className="h-11 rounded-lg border border-line bg-surface px-4 text-base font-medium text-ink disabled:opacity-60"
             disabled={!hasNext}
             onClick={goNext}
             type="button"

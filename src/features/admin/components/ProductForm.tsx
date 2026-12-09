@@ -86,10 +86,10 @@ export function ProductForm({ mode, productId, initial, imageUrl = '' }: Product
   return (
     <form className="flex flex-col gap-4" noValidate onSubmit={(event) => void handleSubmit(event)}>
       <TextField error={errors.name} id="product-name" label="Nombre" onChange={setName} value={name} />
-      <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor="product-description">
+      <label className="flex flex-col gap-1 text-sm font-medium text-muted" htmlFor="product-description">
         Descripción
         <textarea
-          className="min-h-28 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900"
+          className="min-h-28 w-full min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-base text-ink"
           id="product-description"
           onChange={(event) => setDescription(event.target.value)}
           value={description}
@@ -112,11 +112,11 @@ export function ProductForm({ mode, productId, initial, imageUrl = '' }: Product
         onChange={setStock}
         value={stock}
       />
-      <label className="flex flex-col gap-1 text-sm font-medium text-stone-700" htmlFor="product-image">
+      <label className="flex flex-col gap-1 text-sm font-medium text-muted" htmlFor="product-image">
         Foto
         <input
           accept="image/jpeg,image/png,image/webp,image/gif"
-          className="block w-full min-w-0 max-w-full text-base text-stone-900 file:mr-3 file:h-11 file:rounded-lg file:border-0 file:bg-stone-200 file:px-4 file:text-base file:font-medium"
+          className="block w-full min-w-0 max-w-full text-base text-ink file:mr-3 file:h-11 file:rounded-lg file:border-0 file:bg-surface-2 file:px-4 file:text-base file:font-medium"
           id="product-image"
           onChange={(event) => {
             const next = event.target.files?.[0] ?? null
@@ -126,10 +126,10 @@ export function ProductForm({ mode, productId, initial, imageUrl = '' }: Product
           type="file"
         />
       </label>
-      {file ? <p className="text-sm text-stone-600">Foto nueva: {file.name}</p> : null}
+      {file ? <p className="text-sm text-muted">Foto nueva: {file.name}</p> : null}
       {!file && imageUrl ? <ProductImage imageUrl={imageUrl} name={name || 'Producto'} /> : null}
       {!file && !imageUrl ? (
-        <p className="text-sm leading-relaxed text-stone-600">Sin foto, el producto se guarda igual.</p>
+        <p className="text-sm leading-relaxed text-muted">Sin foto, el producto se guarda igual.</p>
       ) : null}
       {formError ? <ErrorMessage>{formError}</ErrorMessage> : null}
       <Button disabled={submitting} type="submit">

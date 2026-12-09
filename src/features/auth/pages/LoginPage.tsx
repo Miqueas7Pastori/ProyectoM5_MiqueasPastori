@@ -17,7 +17,7 @@ export function LoginPage() {
     <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-8">
       <RouteNotice />
       <h1 className="text-3xl font-semibold tracking-tight">Ingresar</h1>
-      <p className="mt-2 text-base leading-relaxed text-stone-600">
+      <p className="mt-2 text-base leading-relaxed text-muted">
         Entrá con email y contraseña, o con Google. Las dos formas dejan el mismo perfil.
       </p>
       <div className="mt-6">

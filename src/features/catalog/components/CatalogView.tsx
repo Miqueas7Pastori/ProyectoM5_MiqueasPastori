@@ -34,15 +34,15 @@ export function CatalogView({
   }
 
   return (
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {products.map((product) => (
-        <Card as="li" className="flex flex-col overflow-hidden" key={product.id}>
-          <Link className="block" to={`/producto/${product.id}`}>
+        <Card as="li" className="flex flex-col" key={product.id}>
+          <Link className="group block" to={`/producto/${product.id}`}>
             <ProductImage imageUrl={product.imageUrl} name={product.name} />
-            <div className="flex flex-col gap-1 px-4 py-3">
-              <p className="text-xs font-medium uppercase tracking-wide text-teal-800">{product.category}</p>
+            <div className="flex flex-col gap-1 px-4 py-4">
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted">{product.category}</p>
               <h2 className="text-lg font-semibold break-words">{product.name}</h2>
-              <p className="text-base text-stone-700">{formatPrice(product.price)}</p>
+              <p className="text-base font-medium text-ink">{formatPrice(product.price)}</p>
             </div>
           </Link>
           <div className="px-4 pb-4">

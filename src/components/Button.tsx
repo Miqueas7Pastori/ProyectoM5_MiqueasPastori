@@ -5,9 +5,9 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 const variants = {
-  primary: 'h-11 rounded-lg bg-teal-800 text-base font-medium text-white disabled:opacity-60',
+  primary: 'h-11 rounded-lg bg-cta text-base font-medium text-cta-ink disabled:opacity-60',
   secondary:
-    'h-11 rounded-lg border border-stone-300 bg-white text-base font-medium text-stone-800 disabled:opacity-60',
+    'h-11 rounded-lg border border-line bg-surface text-base font-medium text-ink disabled:opacity-60',
 }
 
 export function Button({ variant = 'primary', className, type = 'button', ...props }: ButtonProps) {

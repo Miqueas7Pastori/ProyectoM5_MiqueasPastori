@@ -24,8 +24,8 @@ function moneyTick(value: number): string {
 function MetricCard({ label, value }: { label: string; value: string }) {
   return (
     <Card className="flex flex-col gap-1 px-4 py-4">
-      <p className="text-sm font-medium text-stone-600">{label}</p>
-      <p className="text-2xl font-semibold tracking-tight text-stone-900">{value}</p>
+      <p className="text-sm font-medium text-muted">{label}</p>
+      <p className="text-2xl font-semibold tracking-tight text-ink">{value}</p>
     </Card>
   )
 }
@@ -39,11 +39,11 @@ function RevenueChart({ days }: { days: DayMetric[] }) {
     <div className="h-72 w-full min-w-0">
       <ResponsiveContainer height={chartHeight} width="100%">
         <BarChart data={days}>
-          <CartesianGrid stroke="#e7e5e4" vertical={false} />
-          <XAxis dataKey="label" tick={{ fill: '#44403c', fontSize: 12 }} />
-          <YAxis tick={{ fill: '#44403c', fontSize: 12 }} tickFormatter={moneyTick} width={96} />
+          <CartesianGrid stroke="var(--line)" vertical={false} />
+          <XAxis dataKey="label" tick={{ fill: 'var(--muted)', fontSize: 12 }} />
+          <YAxis tick={{ fill: 'var(--muted)', fontSize: 12 }} tickFormatter={moneyTick} width={96} />
           <Tooltip formatter={(value) => formatPrice(Number(value))} />
-          <Bar dataKey="total" fill="#0f766e" name="Ingresos" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="total" fill="var(--accent)" name="Ingresos" radius={[6, 6, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -59,16 +59,16 @@ function ProductChart({ products }: { products: ProductMetric[] }) {
     <div className="h-72 w-full min-w-0">
       <ResponsiveContainer height={chartHeight} width="100%">
         <BarChart data={products} layout="vertical" margin={{ left: 8 }}>
-          <CartesianGrid stroke="#e7e5e4" horizontal={false} />
-          <XAxis type="number" allowDecimals={false} tick={{ fill: '#44403c', fontSize: 12 }} />
+          <CartesianGrid stroke="var(--line)" horizontal={false} />
+          <XAxis type="number" allowDecimals={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} />
           <YAxis
             type="category"
             dataKey="name"
             width={120}
-            tick={{ fill: '#44403c', fontSize: 12 }}
+            tick={{ fill: 'var(--muted)', fontSize: 12 }}
           />
           <Tooltip />
-          <Bar dataKey="quantity" fill="#115e59" name="Unidades" radius={[0, 6, 6, 0]} />
+          <Bar dataKey="quantity" fill="var(--accent)" name="Unidades" radius={[0, 6, 6, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -80,11 +80,11 @@ function StatusChart({ rows }: { rows: StatusMetric[] }) {
     <div className="h-72 w-full min-w-0">
       <ResponsiveContainer height={chartHeight} width="100%">
         <BarChart data={rows}>
-          <CartesianGrid stroke="#e7e5e4" vertical={false} />
-          <XAxis dataKey="label" tick={{ fill: '#44403c', fontSize: 12 }} />
-          <YAxis allowDecimals={false} tick={{ fill: '#44403c', fontSize: 12 }} width={40} />
+          <CartesianGrid stroke="var(--line)" vertical={false} />
+          <XAxis dataKey="label" tick={{ fill: 'var(--muted)', fontSize: 12 }} />
+          <YAxis allowDecimals={false} tick={{ fill: 'var(--muted)', fontSize: 12 }} width={40} />
           <Tooltip />
-          <Bar dataKey="count" fill="#44403c" name="Pedidos" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="count" fill="var(--muted)" name="Pedidos" radius={[6, 6, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -96,10 +96,10 @@ export function AdminDashboardPage() {
   const summary = summarizeSales(orders)
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8">
+    <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8">
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">Métricas</h1>
-        <p className="mt-2 text-base text-stone-600">
+        <p className="mt-2 text-base text-muted">
           Los ingresos suman pedidos pendientes, en preparación y completados. Una orden cancelada no entra.
         </p>
       </div>
@@ -124,7 +124,7 @@ export function AdminDashboardPage() {
             <h2 className="text-lg font-semibold">Productos más vendidos</h2>
             <ProductChart products={summary.topProducts} />
             {summary.topProducts.length > 0 ? (
-              <ul className="flex flex-col gap-1 text-sm text-stone-700">
+              <ul className="flex flex-col gap-1 text-sm text-muted">
                 {summary.topProducts.map((product) => (
                   <li key={product.productId}>
                     {product.name}: {product.quantity} u. · {formatPrice(product.revenue)}

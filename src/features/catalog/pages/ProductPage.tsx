@@ -41,7 +41,7 @@ export function ProductPage() {
 
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-8">
-      <Link className="inline-flex h-11 items-center text-base font-medium text-teal-800" to="/">
+      <Link className="inline-flex h-11 items-center text-base font-medium text-accent" to="/">
         Volver al catálogo
       </Link>
       {loading ? <LoadingState>Cargando producto…</LoadingState> : null}
@@ -51,13 +51,13 @@ export function ProductPage() {
         <Card as="article" className="grid grid-cols-1 gap-4 overflow-hidden">
           <ProductImage imageUrl={product.imageUrl} name={product.name} />
           <div className="flex flex-col gap-2 px-4 pb-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-teal-800">{product.category}</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-accent">{product.category}</p>
             <h1 className="text-3xl font-semibold tracking-tight break-words">{product.name}</h1>
-            <p className="text-base text-stone-700">{formatPrice(product.price)}</p>
-            <p className="text-base leading-relaxed text-stone-800">
+            <p className="text-base text-muted">{formatPrice(product.price)}</p>
+            <p className="text-base leading-relaxed text-ink">
               {product.description.trim() ? product.description : 'Sin descripción'}
             </p>
-            <p className="text-base text-stone-700">{stockLabel(product.stock)}</p>
+            <p className="text-base text-muted">{stockLabel(product.stock)}</p>
             <CartNotice />
             <FavoriteButton product={product} />
             <AddToCartButton product={product} />
