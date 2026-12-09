@@ -137,25 +137,3 @@ En el proyecto de Vercel, Environment Variables, para Production:
 No pegues esos valores en el repo. `.env` sigue ignorado.
 
 Cuando la URL exista, recorrés ahí: catálogo, login, carrito, checkout simulado, historial, un cliente que no entra al panel, el alta y la edición y la baja de un producto, y la subida de una foto. Las reglas de Firestore y de Storage se publican aparte.
-
-## Bitácora de IA
-
-### 1. Arquitectura
-
-Necesitaba decidir qué markup salir de las features a `src/components`. Le pedí recorrer las pantallas y extraer solo lo que estuviera repetido de verdad, con props tipadas, sin rediseñar la marca. Usé `Button`, `TextField`, `ErrorMessage` y `Card`. No acepté una `ProductCard` genérica, ni mover las pastillas de categoría, la cantidad del carrito, el botón rojo «Sí, eliminar» ni los links que navegan. Aprendí que reutilizable es el markup que aparece en más de una feature. Si el comportamiento es de una sola pantalla, se queda ahí.
-
-### 2. Una decisión técnica antes de implementarla
-
-Necesitaba decidir si «Mis órdenes» pedía `orderBy('createdAt')` junto con `where('userId')`. Le pedí la lista de la más nueva a la más vieja sin frenar la pantalla por un índice compuesto. Usé el `where` por `userId` y el orden en el cliente, `ordersByDate`. La nota del índice quedó en `ORDERS_DATE_INDEX_NOTE`, para configurar Firestore, no en la cara de quien compra. No acepté traer todas las órdenes y filtrarlas en el render, ni sumar el `orderBy` antes de tener el índice. Aprendí que un `where` de un campo y un `orderBy` de otro no responden hasta que ese índice existe.
-
-### 3. Code review
-
-Iba a revisar `firestore.rules` contra el contrato de `users`, `products`, `carts` y `orders`. Le pedí cerrar lo que hubiera quedado abierto, sin Admin SDK en el cliente y sin una pantalla para cambiar el propio rol. Usé las cuatro colecciones como ya estaban y agregué el cierre `match /{document=**}` con `allow read, write: if false`. No acepté reescribir las condiciones que el cliente y el admin ya cumplen, ni dejar que un `updateDoc` del navegador cambie `role` a `admin`. Aprendí que esconder el panel no frena la escritura: el rol nuevo tiene que ser igual al que ya está guardado.
-
-### 4. Casos de test, incluidos bordes
-
-Necesitaba un solo wrapper para sesión y carrito, y tests de los componentes compartidos. Le pedí props, un estado de error y una interacción, y que el flujo de compra usara ese wrapper sin duplicarlo. Usé `renderWithProviders`, el caso de `TextField` con el campo vacío y «El email no es válido.» fuera de la etiqueta, el click de `Button` (deshabilitado no vuelve a llamar) y el `alert` de `ErrorMessage`. No acepté un test que pegue a Firebase. Dejé los bordes que ya cubrían riesgo: el carrito vacío no confirma, y un archivo que no es imagen no se sube. Aprendí que el error del campo tiene que quedar fuera del `label` para que el nombre del input siga siendo la etiqueta.
-
-### 5. URL firmada
-
-Necesitaba entender cómo subir la foto sin poner la clave de AWS en el navegador. Le pedí el camino navegador, function, S3, con la URL de vida corta y solo imágenes. Usé `POST /api/upload-url`, un PUT directo de 60 segundos y la URL pública en `imageUrl`. No acepté subir el archivo a través de la function, ni nombrar `AWS_SECRET_ACCESS_KEY` en el cliente. Aprendí que la firma existe para que el archivo no pase por el servidor. Amazon después no quedó disponible: la subida que corre ahora va a Firebase Storage con la sesión de la tienda.
