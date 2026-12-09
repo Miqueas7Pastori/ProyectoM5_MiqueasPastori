@@ -33,6 +33,9 @@ export function AdminLayout() {
             </div>
           </div>
           <nav aria-label="Secciones del panel" className="flex flex-col gap-2 sm:flex-row">
+            <NavLink className={sectionClass} to="/panel/metricas">
+              Métricas
+            </NavLink>
             <NavLink className={sectionClass} to="/panel/productos">
               Productos
             </NavLink>

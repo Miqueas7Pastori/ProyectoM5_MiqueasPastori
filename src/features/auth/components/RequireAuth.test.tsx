@@ -81,13 +81,17 @@ describe('rutas protegidas', () => {
     expect(screen.queryByRole('heading', { name: 'Órdenes' })).not.toBeInTheDocument()
   })
 
-  it('un admin recorre productos y órdenes sin el header de la tienda', () => {
+  it('un admin recorre métricas, productos y órdenes sin el header de la tienda', () => {
     auth.state = { ...auth.state, user: admin }
     renderAt('/panel')
 
     expect(screen.getByText('Panel de administración')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Productos' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Métricas' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /carrito/i })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Productos' }))
+
+    expect(screen.getByRole('heading', { name: 'Productos' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('link', { name: 'Órdenes' }))
 
