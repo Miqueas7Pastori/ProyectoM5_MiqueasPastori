@@ -64,7 +64,7 @@ npm run build
 
 `npm test` no habla con Firebase. Lo reemplaza por mocks.
 
-`npm run dev` sirve la tienda, incluida la subida de la foto, cuando Storage está activo.
+`npm run dev` sirve la tienda. La foto se sube si `.env` tiene el cloud name y el upload preset de Cloudinary.
 
 ## Configurar Firebase
 
@@ -91,23 +91,38 @@ La consola no pasa por `firestore.rules`. Desde la app no se puede cambiar el pr
 
 ## Fotos
 
-La foto del producto se sube a Firebase Storage, en `products/{uuid}.ext`. El navegador usa la sesión que ya tiene. No hace falta Amazon.
+La foto del producto se sube desde el navegador a Cloudinary. El formulario manda el archivo a `https://api.cloudinary.com/v1_1/{cloud}/image/upload` con un upload preset sin firma, y el producto guarda `secure_url`. El API secret no entra al cliente ni al repo. Si faltan las variables, el panel dice cuáles completar. JPEG, PNG, WebP y GIF se revisan antes de subir. Sin archivo, el producto se guarda igual.
 
-En la consola: Storage, Comenzar, y publicá `storage.rules`. Cualquiera puede leer `products/`, así el catálogo muestra la imagen. Escribir exige sesión, un tipo JPEG, PNG, WebP o GIF, y menos de 5 MB. Guardar el producto en Firestore sigue siendo solo de admin.
+En Cloudinary:
 
-`VITE_FIREBASE_STORAGE_BUCKET` es el bucket. Ya está entre las variables de la app web.
+1. Creá una cuenta en el plan Free. No pide tarjeta.
+2. En el dashboard, copiá el Cloud name.
+3. Settings, Upload, Upload presets, Add upload preset.
+4. Signing mode: Unsigned.
+5. Folder: `products`.
+6. En Incoming transformation o en los formatos permitidos, limitá el preset a imágenes.
+7. Guardá y copiá el nombre del preset.
+
+En `.env`:
+
+```bash
+VITE_CLOUDINARY_CLOUD_NAME=
+VITE_CLOUDINARY_UPLOAD_PRESET=
+```
+
+En Vercel, Environment Variables, cargá esas dos junto con las de Firebase y hacé Redeploy. Vite las escribe en el bundle al construir. Si las agregás después del deploy, la URL publicada sigue sin ellas hasta el próximo deploy.
 
 ## Servicios que no quedaron activos
 
 La foto se diseñó primero con una URL firmada de Amazon S3. La function `api/upload-url` firmaba un PUT de 60 segundos y el navegador subía el archivo directo al bucket. Esa cuenta de Amazon no se pudo activar, así que el servicio no llegó a usarse. La function y el SDK de AWS se sacaron del repo.
 
-El reemplazo es Firebase Storage. Para crear el bucket, Firebase pide el plan Blaze y una tarjeta. Dentro del cupo gratis de las regiones `us-central1`, `us-east1` y `us-west1` una demo de fotos no cobraría, pero sin activar el plan la subida no funciona. El resto de la tienda no depende de eso: el producto se guarda con el campo Foto vacío.
+Después se probó Firebase Storage. Para crear el bucket, Firebase pide el plan Blaze y una tarjeta, y esa vía no se activó. La subida que usa la app ahora es Cloudinary.
 
 ## Variables
 
 `.env.example` lista los nombres y no tiene valores. Copialo a `.env` y completalo ahí. `.env` está en `.gitignore`. No lo subas.
 
-Las `VITE_FIREBASE_*` las lee el navegador: son la configuración pública de la app web. La foto usa el mismo proyecto, no una clave de Amazon.
+Las `VITE_FIREBASE_*` las lee el navegador: son la configuración pública de la app web. `VITE_CLOUDINARY_CLOUD_NAME` y `VITE_CLOUDINARY_UPLOAD_PRESET` también van al cliente. El API secret de Cloudinary no.
 
 ## Publicar en Vercel
 
@@ -118,7 +133,7 @@ Todavía no hay una URL de producción. El remoto de git es `https://github.com/
 1. Subí el repo a GitHub.
 2. En [vercel.com](https://vercel.com), Add New, Project, e importá ese repositorio.
 3. Confirmá Framework Vite, Build Command `npm run build` y Output Directory `dist`. Si el dashboard no los muestra, los toma de `vercel.json`.
-4. Antes de Deploy, cargá las seis `VITE_FIREBASE_*`. Sin ellas el build sale, pero la tienda avisa que Firebase no está configurado.
+4. Antes de Deploy, cargá las seis `VITE_FIREBASE_*` y las dos `VITE_CLOUDINARY_*`. Sin Firebase el build sale, pero la tienda avisa que no está configurado. Sin Cloudinary, el producto se guarda y la foto explica qué variable falta.
 5. Deploy. La URL es la que muestra Vercel.
 6. En Firebase, Authentication, Settings, Authorized domains, agregá el hostname de esa URL, sin `https://`.
 7. Si cambiás una `VITE_`, hacé Redeploy. Vite las escribe en el bundle durante el build.
@@ -130,9 +145,11 @@ En el proyecto de Vercel, Environment Variables, para Production:
 | `VITE_FIREBASE_API_KEY` | Cliente. La copiás de la app web de Firebase. |
 | `VITE_FIREBASE_AUTH_DOMAIN` | Cliente. |
 | `VITE_FIREBASE_PROJECT_ID` | Cliente. |
-| `VITE_FIREBASE_STORAGE_BUCKET` | Cliente. Es el bucket de las fotos. |
+| `VITE_FIREBASE_STORAGE_BUCKET` | Cliente. Sigue en la config de Firebase. La foto no lo usa. |
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Cliente. |
 | `VITE_FIREBASE_APP_ID` | Cliente. |
+| `VITE_CLOUDINARY_CLOUD_NAME` | Cliente. El cloud name del dashboard de Cloudinary. |
+| `VITE_CLOUDINARY_UPLOAD_PRESET` | Cliente. El nombre del preset unsigned. |
 
 No pegues esos valores en el repo. `.env` sigue ignorado.
 
