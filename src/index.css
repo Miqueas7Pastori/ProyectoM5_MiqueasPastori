@@ -55,3 +55,25 @@ body {
   background: var(--accent);
   color: #ffffff;
 }
+
+button:not(:disabled),
+a.bg-cta,
+a.border-line {
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+button:hover:not(:disabled),
+a.bg-cta:hover,
+a.border-line:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgb(0 0 0 / 0.22);
+}
+
+button:active:not(:disabled),
+a.bg-cta:active,
+a.border-line:active {
+  transform: translateY(0);
+  box-shadow: none;
+}

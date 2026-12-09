@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { useAuth } from '../features/auth/hooks/useAuth'
+import { RecentSidebar } from '../features/library/components/RecentSidebar'
 import { StoreHeader } from './StoreHeader'
 
 export function StoreLayout() {
@@ -21,7 +22,14 @@ export function StoreLayout() {
           {profileError}
         </p>
       ) : null}
-      <Outlet />
+      <div className="mx-auto grid w-full max-w-7xl items-start lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="min-w-0">
+          <Outlet />
+        </div>
+        <div className="px-4 pb-8 lg:sticky lg:top-20 lg:self-start lg:py-8 lg:pr-4 lg:pl-0">
+          <RecentSidebar />
+        </div>
+      </div>
     </div>
   )
 }

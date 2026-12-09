@@ -27,12 +27,7 @@ function Preview({ title, href, items }: { title: string; href: string; items: S
 }
 
 export function LibraryPreview() {
-  const { recent, favorites } = useLibrary()
+  const { favorites } = useLibrary()
 
-  return (
-    <>
-      <Preview href="/vistos" items={recent} title="Vistos recientemente" />
-      <Preview href="/favoritos" items={favorites} title="Favoritos" />
-    </>
-  )
+  return <Preview href="/favoritos" items={favorites} title="Favoritos" />
 }
