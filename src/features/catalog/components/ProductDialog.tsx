@@ -29,6 +29,7 @@ export function ProductDialog({ product, onClose }: { product: Product; onClose:
   const { remember } = useLibrary()
   onCloseRef.current = onClose
   const live = useProduct(product.id)
+  const missing = !live.loading && !live.error && live.product === null
   const shown = live.product ?? product
 
   useEffect(() => {
@@ -50,13 +51,13 @@ export function ProductDialog({ product, onClose }: { product: Product; onClose:
   }, [])
 
   useEffect(() => {
-    if (seenId.current === shown.id) {
+    if (!live.product || seenId.current === live.product.id) {
       return
     }
 
-    seenId.current = shown.id
-    remember(shown)
-  }, [remember, shown])
+    seenId.current = live.product.id
+    remember(live.product)
+  }, [live.product, remember])
 
   const description = shown.description.trim()
     ? shown.description
@@ -91,9 +92,15 @@ export function ProductDialog({ product, onClose }: { product: Product; onClose:
           <p className="text-base text-muted">{formatPrice(shown.price)}</p>
           <p className="text-base leading-relaxed text-ink">{description}</p>
           <p className="text-base text-muted">{stockLabel(shown.stock)}</p>
-          <CartNotice />
-          <FavoriteButton product={shown} />
-          <AddToCartButton product={shown} />
+          {missing ? (
+            <p role="status">Este producto ya no está en la tienda.</p>
+          ) : (
+            <>
+              <CartNotice />
+              <FavoriteButton product={shown} />
+              <AddToCartButton product={shown} />
+            </>
+          )}
         </div>
       </div>
     </div>,

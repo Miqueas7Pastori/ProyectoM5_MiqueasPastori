@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Product } from '../../../types'
 import { useAuth } from '../../auth/hooks/useAuth'
 import { clearGuestList, readGuestList, writeGuestList } from '../guestLibrary'
@@ -19,9 +19,18 @@ type LibraryContextValue = {
   isFavorite: (productId: string) => boolean
   toggleFavorite: (product: Product) => void
   remember: (product: Product) => void
+  forget: (productId: string) => void
 }
 
 const LibraryContext = createContext<LibraryContextValue | null>(null)
+
+function withoutProduct(items: SavedProduct[], productId: string): SavedProduct[] {
+  if (!items.some((item) => item.productId === productId)) {
+    return items
+  }
+
+  return items.filter((item) => item.productId !== productId)
+}
 
 export function LibraryProvider({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
@@ -149,6 +158,11 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     void saveSavedList('favorites', uid, favorites)
   }, [favorites, ready, uid])
 
+  const forget = useCallback((productId: string) => {
+    setRecent((current) => withoutProduct(current, productId))
+    setFavorites((current) => withoutProduct(current, productId))
+  }, [])
+
   const value: LibraryContextValue = {
     recent,
     favorites,
@@ -160,6 +174,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     remember: (product) => {
       setRecent((current) => rememberProduct(current, toSavedProduct(product)))
     },
+    forget,
   }
 
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>
