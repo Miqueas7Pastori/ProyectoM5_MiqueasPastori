@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLibrary } from '../context/LibraryContext'
 
-function RecentThumb({ name, imageUrl }: { name: string; imageUrl: string }) {
+function RecentThumb({ imageUrl }: { imageUrl: string }) {
   const [failed, setFailed] = useState(false)
 
   if (!imageUrl || failed) {
@@ -39,7 +39,7 @@ export function RecentSidebar() {
                 className="flex items-center gap-3 border border-line bg-canvas"
                 to={`/producto/${item.productId}`}
               >
-                <RecentThumb imageUrl={item.imageUrl} name={item.name} />
+                <RecentThumb imageUrl={item.imageUrl} />
                 <span className="min-w-0 truncate pr-3 text-sm font-medium text-ink">{item.name}</span>
               </Link>
             </li>
