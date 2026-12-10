@@ -1,5 +1,5 @@
-import { doc, onSnapshot, setDoc, type Unsubscribe } from 'firebase/firestore'
-import { firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
+import { onSnapshot, setDoc, type Unsubscribe } from 'firebase/firestore'
+import { documentRef, firebaseConfigError } from '../../../lib/firebase'
 import type { CartItem } from '../../../types'
 import { sanitizeCartItems } from '../mergeCartItems'
 
@@ -17,15 +17,15 @@ export function subscribeToUserCart(
     return () => {}
   }
 
-  let database: ReturnType<typeof getFirestoreDb>
+  let reference
   try {
-    database = getFirestoreDb()
+    reference = documentRef('carts', uid)
   } catch {
     return () => {}
   }
 
   return onSnapshot(
-    doc(database, 'carts', uid),
+    reference,
     (snapshot) => {
       if (!snapshot.exists()) {
         onChange({ items: [], updatedAt: '' })
@@ -49,12 +49,12 @@ export async function saveUserCart(uid: string, items: CartItem[], updatedAt: st
     return
   }
 
-  let database: ReturnType<typeof getFirestoreDb>
+  let reference
   try {
-    database = getFirestoreDb()
+    reference = documentRef('carts', uid)
   } catch {
     return
   }
 
-  await setDoc(doc(database, 'carts', uid), { items, updatedAt })
+  await setDoc(reference, { items, updatedAt })
 }

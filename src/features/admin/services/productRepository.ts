@@ -1,5 +1,5 @@
-import { addDoc, collection, deleteDoc, doc, updateDoc } from 'firebase/firestore'
-import { firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
+import { addDoc, collection, deleteDoc, updateDoc } from 'firebase/firestore'
+import { documentRef, firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
 import type { ProductDraft } from '../validateProductForm'
 
 export type NewProductRecord = ProductDraft & {
@@ -27,7 +27,7 @@ export async function updateProduct(productId: string, product: ProductUpdateRec
     throw new Error(firebaseConfigError)
   }
 
-  await updateDoc(doc(getFirestoreDb(), 'products', productId), product)
+  await updateDoc(documentRef('products', productId), product)
 }
 
 export async function deleteProduct(productId: string): Promise<void> {
@@ -35,5 +35,5 @@ export async function deleteProduct(productId: string): Promise<void> {
     throw new Error(firebaseConfigError)
   }
 
-  await deleteDoc(doc(getFirestoreDb(), 'products', productId))
+  await deleteDoc(documentRef('products', productId))
 }

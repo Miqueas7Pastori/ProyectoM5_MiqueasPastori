@@ -1,7 +1,7 @@
 import { FirebaseError } from 'firebase/app'
-import { doc, runTransaction, type DocumentData } from 'firebase/firestore'
+import { runTransaction, type DocumentData } from 'firebase/firestore'
 import type { User, UserRole } from '../../../types'
-import { getFirestoreDb } from '../../../lib/firebase'
+import { documentRef, getFirestoreDb } from '../../../lib/firebase'
 
 export function displayNameFromAuth(displayName: string | null, email: string | null): string {
   const name = displayName?.trim()
@@ -51,7 +51,7 @@ type AuthIdentity = {
 }
 
 export async function ensureUserProfile(identity: AuthIdentity): Promise<User> {
-  const userRef = doc(getFirestoreDb(), 'users', identity.uid)
+  const userRef = documentRef('users', identity.uid)
 
   try {
     return await runTransaction(getFirestoreDb(), async (transaction) => {

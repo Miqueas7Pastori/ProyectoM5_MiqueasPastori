@@ -1,11 +1,15 @@
-import { doc, onSnapshot, setDoc, type Unsubscribe } from 'firebase/firestore'
-import { firebaseConfigError, getFirestoreDb } from '../../lib/firebase'
+import { onSnapshot, setDoc, type Unsubscribe } from 'firebase/firestore'
+import { documentRef, firebaseConfigError } from '../../lib/firebase'
 import { sanitizeSavedProducts, type SavedProduct } from './savedProducts'
 import type { LibraryList } from './guestLibrary'
 
 const collections: Record<LibraryList, string> = {
   recent: 'recent',
   favorites: 'favorites',
+}
+
+function getSavedListRef(list: LibraryList, uid: string) {
+  return documentRef(collections[list], uid)
 }
 
 export function subscribeToSavedList(
@@ -19,16 +23,15 @@ export function subscribeToSavedList(
     return () => {}
   }
 
-  let database: ReturnType<typeof getFirestoreDb>
   try {
-    database = getFirestoreDb()
+    getSavedListRef(list, uid)
   } catch {
     onChange([])
     return () => {}
   }
 
   return onSnapshot(
-    doc(database, collections[list], uid),
+    getSavedListRef(list, uid),
     (snapshot) => {
       if (!snapshot.exists()) {
         onChange([])
@@ -48,14 +51,14 @@ export async function saveSavedList(list: LibraryList, uid: string, items: Saved
     return
   }
 
-  let database: ReturnType<typeof getFirestoreDb>
+  let reference
   try {
-    database = getFirestoreDb()
+    reference = getSavedListRef(list, uid)
   } catch {
     return
   }
 
-  await setDoc(doc(database, collections[list], uid), {
+  await setDoc(reference, {
     items,
     updatedAt: new Date().toISOString(),
   })

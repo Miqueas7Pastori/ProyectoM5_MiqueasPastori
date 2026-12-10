@@ -129,6 +129,7 @@ vi.mock('firebase/firestore', () => ({
 vi.mock('../../../lib/firebase', () => ({
   firebaseConfigError: null,
   getFirestoreDb: () => ({ kind: 'db' }),
+  documentRef: (name: string, id: string) => ({ kind: 'doc', name, id }),
 }))
 
 describe('el estado llega al historial del cliente', () => {

@@ -41,6 +41,7 @@ export function sanitizeCartItems(value: unknown): CartItem[] {
       price: item.price,
       quantity,
       stock,
+      ...(typeof item.imageUrl === 'string' && item.imageUrl.trim() ? { imageUrl: item.imageUrl } : {}),
     })
   }
 

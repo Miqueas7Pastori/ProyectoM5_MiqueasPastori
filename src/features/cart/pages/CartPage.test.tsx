@@ -76,11 +76,19 @@ function renderShop(path = '/') {
   )
 }
 
+function openMenu() {
+  const button = screen.queryByRole('button', { name: 'Abrir menú' })
+  if (button) {
+    fireEvent.click(button)
+  }
+}
+
 describe('carrito en la tienda', () => {
   it('arma el carrito desde la tarjeta, lo edita y muestra el vacío', () => {
     renderShop()
 
     fireEvent.click(screen.getByRole('button', { name: 'Agregar al carrito' }))
+    openMenu()
     expect(screen.getByRole('link', { name: 'Carrito (1)' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('link', { name: 'Carrito (1)' }))
@@ -88,6 +96,7 @@ describe('carrito en la tienda', () => {
     expect(screen.getByText(/Total/)).toHaveTextContent(/15\.000/)
 
     fireEvent.change(screen.getByLabelText('Cantidad de Mate calabaza'), { target: { value: '2' } })
+    openMenu()
     expect(screen.getByRole('link', { name: 'Carrito (2)' })).toBeInTheDocument()
     expect(screen.getByText(/Total/)).toHaveTextContent(/30\.000/)
 
@@ -99,6 +108,7 @@ describe('carrito en la tienda', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Quitar Mate calabaza' }))
     expect(screen.getByRole('status')).toHaveTextContent('El carrito está vacío.')
     expect(screen.getByRole('link', { name: 'Ir al catálogo' })).toHaveAttribute('href', '/')
+    openMenu()
     expect(screen.getByRole('link', { name: 'Carrito (0)' })).toBeInTheDocument()
   })
 
@@ -107,6 +117,7 @@ describe('carrito en la tienda', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Agregar al carrito' }))
 
+    openMenu()
     expect(screen.getByRole('link', { name: 'Carrito (1)' })).toBeInTheDocument()
   })
 })

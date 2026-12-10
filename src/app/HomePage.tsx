@@ -41,7 +41,7 @@ export function HomePage() {
   const visibleProducts = productsMatchingName(products, debouncedQuery)
 
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8">
+    <main className="flex w-full flex-col gap-6 py-8">
       <RouteNotice />
       <section className="overflow-hidden rounded-2xl bg-surface px-6 py-10 sm:px-10 sm:py-14">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">Tienda</p>

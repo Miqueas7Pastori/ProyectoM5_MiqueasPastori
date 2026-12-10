@@ -1,6 +1,6 @@
-import { initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app'
+import { getApps, initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app'
 import { getAuth, setPersistence, browserLocalPersistence, type Auth } from 'firebase/auth'
-import { getFirestore, type Firestore } from 'firebase/firestore'
+import { doc, getFirestore, type DocumentReference, type Firestore } from 'firebase/firestore'
 import { getStorage, type FirebaseStorage } from 'firebase/storage'
 
 const firebaseEnvNames = [
@@ -41,8 +41,14 @@ const firebaseOptions: FirebaseOptions = {
 
 let firebaseApp: FirebaseApp | null = null
 let firebaseAuth: Auth | null = null
-let firestore: Firestore | null = null
 let storage: FirebaseStorage | null = null
+
+type FirestoreSdk = {
+  db: Firestore
+  doc: typeof doc
+}
+
+const firestoreSdkKey = '__patagonixFirestoreSdk'
 
 function getFirebaseApp(): FirebaseApp {
   if (firebaseConfigError) {
@@ -50,10 +56,22 @@ function getFirebaseApp(): FirebaseApp {
   }
 
   if (!firebaseApp) {
-    firebaseApp = initializeApp(firebaseOptions)
+    firebaseApp = getApps()[0] ?? initializeApp(firebaseOptions)
   }
 
   return firebaseApp
+}
+
+function firestoreSdk(): FirestoreSdk {
+  const holder = globalThis as typeof globalThis & { [firestoreSdkKey]?: FirestoreSdk }
+  if (!holder[firestoreSdkKey]) {
+    holder[firestoreSdkKey] = {
+      db: getFirestore(getFirebaseApp()),
+      doc,
+    }
+  }
+
+  return holder[firestoreSdkKey]
 }
 
 export function getFirebaseAuth(): Auth {
@@ -71,11 +89,12 @@ export async function prepareFirebaseAuth(): Promise<Auth> {
 }
 
 export function getFirestoreDb(): Firestore {
-  if (!firestore) {
-    firestore = getFirestore(getFirebaseApp())
-  }
+  return firestoreSdk().db
+}
 
-  return firestore
+export function documentRef(collectionName: string, id: string): DocumentReference {
+  const sdk = firestoreSdk()
+  return sdk.doc(sdk.db, collectionName, id)
 }
 
 export function getFirebaseStorage(): FirebaseStorage {

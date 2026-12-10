@@ -2,7 +2,6 @@ import { FirebaseError } from 'firebase/app'
 import {
   collection,
   limit,
-  doc,
   onSnapshot,
   orderBy,
   query,
@@ -13,7 +12,7 @@ import {
   type QueryDocumentSnapshot,
   type Unsubscribe,
 } from 'firebase/firestore'
-import { firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
+import { documentRef, firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
 import type { Product } from '../../../types'
 
 export const PRODUCT_LIST_LIMIT = 24
@@ -163,7 +162,7 @@ export function subscribeToProduct(
   }
 
   return onSnapshot(
-    doc(getFirestoreDb(), 'products', id),
+    documentRef('products', id),
     (snapshot) => {
       if (!snapshot.exists()) {
         onChange(null)

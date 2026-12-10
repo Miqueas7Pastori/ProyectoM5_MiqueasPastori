@@ -107,7 +107,8 @@ describe('rutas protegidas', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Volver a la tienda' }))
 
     expect(screen.getByRole('heading', { name: /tienda patagonix/i })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Panel' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
+    expect(screen.getByRole('link', { name: 'Panel de Productos' })).toBeInTheDocument()
   })
 
   it('una ruta de sesión manda al login si no hay usuario', () => {

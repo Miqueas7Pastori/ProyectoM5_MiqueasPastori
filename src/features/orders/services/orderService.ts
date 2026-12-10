@@ -1,6 +1,6 @@
 import { FirebaseError } from 'firebase/app'
-import { collection, doc, onSnapshot, query, type DocumentData, type Unsubscribe } from 'firebase/firestore'
-import { firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
+import { collection, onSnapshot, query, type DocumentData, type Unsubscribe } from 'firebase/firestore'
+import { documentRef, firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
 import type { Order, OrderItem, OrderStatus } from '../../../types'
 import { adminOrdersQueryConstraints, ordersByDate, userOrdersQueryConstraints, type OrderStatusFilter } from '../orderQuery'
 
@@ -156,16 +156,16 @@ export function subscribeToOrder(
     return () => {}
   }
 
-  let database: ReturnType<typeof getFirestoreDb>
+  let reference
   try {
-    database = getFirestoreDb()
+    reference = documentRef('orders', id)
   } catch (error) {
     onError(toOrdersError(error))
     return () => {}
   }
 
   return onSnapshot(
-    doc(database, 'orders', id),
+    reference,
     (snapshot) => {
       if (!snapshot.exists()) {
         onChange(null)

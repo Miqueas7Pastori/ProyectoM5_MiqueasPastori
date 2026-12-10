@@ -40,6 +40,7 @@ const harness = vi.hoisted(() => {
 vi.mock('../../lib/firebase', () => ({
   firebaseConfigError: null,
   getFirestoreDb: () => ({ kind: 'db' }),
+  documentRef: (name: string, id: string) => ({ kind: 'doc', name, id }),
   prepareFirebaseAuth: vi.fn(async () => ({})),
 }))
 
@@ -120,6 +121,7 @@ async function signIn() {
       displayName: 'Ada',
     })
   })
+  fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
   await waitFor(() => expect(screen.getByRole('link', { name: 'Cuenta' })).toBeInTheDocument())
 }
 
@@ -164,6 +166,7 @@ describe('flujo de compra', () => {
     )
     expect(screen.getByRole('status')).toHaveTextContent('Pago simulado. El pedido quedó pendiente.')
     expect(screen.getByText('El carrito quedó vacío.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
     expect(screen.getByRole('link', { name: 'Carrito (0)' })).toBeInTheDocument()
   })
 

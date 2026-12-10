@@ -53,6 +53,7 @@ vi.mock('firebase/firestore', () => ({
 vi.mock('../../lib/firebase', () => ({
   firebaseConfigError: null,
   getFirestoreDb: () => ({ kind: 'db' }),
+  documentRef: (_name: string, id: string) => ({ kind: 'doc', id }),
 }))
 
 const mate: CatalogDoc = {

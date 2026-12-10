@@ -1,5 +1,5 @@
-import { addDoc, collection, doc, updateDoc } from 'firebase/firestore'
-import { firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
+import { addDoc, collection, updateDoc } from 'firebase/firestore'
+import { documentRef, firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
 import type { OrderStatus } from '../../../types'
 import type { NewOrder } from '../buildOrder'
 
@@ -18,5 +18,5 @@ export async function updateOrderStatus(orderId: string, status: OrderStatus): P
     throw new Error(firebaseConfigError)
   }
 
-  await updateDoc(doc(getFirestoreDb(), 'orders', orderId), { status })
+  await updateDoc(documentRef('orders', orderId), { status })
 }

@@ -23,6 +23,7 @@ function withQuantity(item: CartItem, quantity: number, stock = item.stock): Car
     price: item.price,
     quantity,
     stock,
+    ...(item.imageUrl ? { imageUrl: item.imageUrl } : {}),
   }
 }
 
