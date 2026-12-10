@@ -14,6 +14,6 @@ describe('pantalla inicial', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('heading', { name: /tienda patagonix/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /patagonix gaming/i })).toBeInTheDocument()
   })
 })

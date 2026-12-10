@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Product } from '../../../types'
 import { CartProvider } from '../../cart/context/CartContext'
+import { LibraryProvider } from '../../library/context/LibraryContext'
 import { CatalogView } from '../../catalog/components/CatalogView'
 import { subscribeToProducts } from '../../catalog/services/productService'
 import { deleteProduct } from './productRepository'
@@ -134,9 +135,11 @@ describe('deleteProduct', () => {
 
     render(
       <MemoryRouter>
-        <CartProvider>
-          <CatalogView error={null} loading={false} products={visible} />
-        </CartProvider>
+        <LibraryProvider>
+          <CartProvider>
+            <CatalogView error={null} loading={false} products={visible} />
+          </CartProvider>
+        </LibraryProvider>
       </MemoryRouter>,
     )
 

@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Product } from '../../../types'
 import { CartProvider } from '../../cart/context/CartContext'
+import { LibraryProvider } from '../../library/context/LibraryContext'
 import { CatalogView } from '../../catalog/components/CatalogView'
 import { toProduct } from '../../catalog/services/productService'
 import { AdminProductsPage } from './AdminProductsPage'
@@ -146,9 +147,11 @@ describe('formulario de producto', () => {
     const product = toProduct('nuevo-1', created)
     render(
       <MemoryRouter>
-        <CartProvider>
-          <CatalogView error={null} loading={false} products={[product]} />
-        </CartProvider>
+        <LibraryProvider>
+          <CartProvider>
+            <CatalogView error={null} loading={false} products={[product]} />
+          </CartProvider>
+        </LibraryProvider>
       </MemoryRouter>,
     )
 
@@ -217,9 +220,11 @@ describe('formulario de producto', () => {
     const product = toProduct('nuevo-1', created)
     render(
       <MemoryRouter>
-        <CartProvider>
-          <CatalogView error={null} loading={false} products={[product]} />
-        </CartProvider>
+        <LibraryProvider>
+          <CartProvider>
+            <CatalogView error={null} loading={false} products={[product]} />
+          </CartProvider>
+        </LibraryProvider>
       </MemoryRouter>,
     )
 

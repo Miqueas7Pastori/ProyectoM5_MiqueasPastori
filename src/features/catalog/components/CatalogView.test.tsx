@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { CartProvider } from '../../cart/context/CartContext'
+import { LibraryProvider } from '../../library/context/LibraryContext'
 
 vi.mock('../../auth/hooks/useAuth', () => ({
   useAuth: () => ({
@@ -65,14 +66,16 @@ describe('CatalogView', () => {
   it('muestra nombre, categoría, precio y el placeholder sin foto', () => {
     render(
       <MemoryRouter>
-        <CartProvider>
-          <CatalogView error={null} loading={false} products={[mate]} />
-        </CartProvider>
+        <LibraryProvider>
+          <CartProvider>
+            <CatalogView error={null} loading={false} products={[mate]} />
+          </CartProvider>
+        </LibraryProvider>
       </MemoryRouter>,
     )
 
     expect(screen.getByRole('heading', { name: 'Mate calabaza' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Mate calabaza/ })).toHaveAttribute('href', '/producto/mate-1')
+    expect(screen.getByRole('button', { name: /Mate calabaza/ })).toBeInTheDocument()
     expect(screen.getByText('Mates')).toBeInTheDocument()
     expect(screen.getByText(/15\.000/)).toBeInTheDocument()
     expect(screen.getByText('Sin foto')).toBeInTheDocument()

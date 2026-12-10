@@ -14,7 +14,7 @@ const copy = {
   },
   favorites: {
     title: 'Favoritos',
-    empty: 'Todavía no guardaste favoritos.',
+    empty: 'Todavía no has marcado ningún producto como favorito',
   },
 } as const
 

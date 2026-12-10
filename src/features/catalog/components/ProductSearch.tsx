@@ -12,7 +12,7 @@ export function ProductSearch({ value, onChange }: ProductSearchProps) {
       id="catalog-search"
       label="Buscar por nombre"
       onChange={onChange}
-      placeholder="Mate, bombilla…"
+      placeholder="Gabinete, monitores, teclados…"
       type="search"
       value={value}
     />

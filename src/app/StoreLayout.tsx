@@ -23,13 +23,17 @@ export function StoreLayout() {
           {profileError}
         </p>
       ) : null}
-      <div className="flex w-full flex-col items-start gap-6 px-4 sm:px-8 lg:flex-row lg:items-start">
-        <div className="w-full min-w-0 max-w-6xl">
+      <div className="flex w-full flex-col items-start gap-6 px-4 sm:px-8 lg:flex-row lg:items-start lg:gap-x-10">
+        <div className="w-full min-w-0 lg:max-w-6xl">
           <Outlet />
         </div>
-        <div className="flex w-full shrink-0 flex-col gap-4 pb-8 lg:sticky lg:top-20 lg:ml-auto lg:w-72 lg:self-start">
-          <CartPreview />
-          <RecentSidebar />
+        <div className="flex w-full min-w-0 flex-col gap-4 pb-8 lg:sticky lg:top-20 lg:min-w-72 lg:flex-1 lg:self-start lg:pt-8">
+          <div className="lg:min-h-[26rem]">
+            <CartPreview />
+          </div>
+          <div className="lg:min-h-[22rem]">
+            <RecentSidebar />
+          </div>
         </div>
       </div>
     </div>

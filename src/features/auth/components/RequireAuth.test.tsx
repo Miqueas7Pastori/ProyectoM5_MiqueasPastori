@@ -72,7 +72,7 @@ describe('rutas protegidas', () => {
     auth.state = { ...auth.state, user: customer }
     const view = renderAt('/panel/productos')
 
-    expect(screen.getByRole('heading', { name: /tienda patagonix/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /patagonix gaming/i })).toBeInTheDocument()
     expect(screen.getByText('El panel es solo para administración.')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Productos' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Panel' })).not.toBeInTheDocument()
@@ -80,7 +80,7 @@ describe('rutas protegidas', () => {
     view.unmount()
     renderAt('/panel/ordenes')
 
-    expect(screen.getByRole('heading', { name: /tienda patagonix/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /patagonix gaming/i })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Órdenes' })).not.toBeInTheDocument()
   })
 
@@ -106,7 +106,7 @@ describe('rutas protegidas', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Volver a la tienda' }))
 
-    expect(screen.getByRole('heading', { name: /tienda patagonix/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /patagonix gaming/i })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))
     expect(screen.getByRole('link', { name: 'Panel de Productos' })).toBeInTheDocument()
   })

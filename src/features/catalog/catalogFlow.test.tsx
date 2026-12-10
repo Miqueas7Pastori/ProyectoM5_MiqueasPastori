@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HomePage } from '../../app/HomePage'
@@ -181,15 +181,20 @@ describe('catálogo con Firestore mockeado', () => {
   it('abre la ficha desde la grilla', () => {
     renderCatalog()
 
-    fireEvent.click(screen.getByRole('link', { name: /Mate calabaza/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Mate calabaza/ }))
 
-    expect(screen.getByRole('heading', { name: 'Mate calabaza' })).toBeInTheDocument()
-    expect(screen.getByText('Mate de calabaza curada')).toBeInTheDocument()
-    expect(screen.getByText('Mates')).toBeInTheDocument()
-    expect(screen.getByText(/15\.000/)).toBeInTheDocument()
-    expect(screen.getByText('Quedan 4 unidades')).toBeInTheDocument()
-    expect(screen.getByText('Sin foto')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Volver al catálogo' })).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog', { name: 'Mate calabaza' })
+    expect(within(dialog).getByText('Mate de calabaza curada')).toBeInTheDocument()
+    expect(within(dialog).getByText('Mates')).toBeInTheDocument()
+    expect(within(dialog).getByText(/15\.000/)).toBeInTheDocument()
+    expect(within(dialog).getByText('Quedan 4 unidades')).toBeInTheDocument()
+    expect(within(dialog).getByText('Sin foto')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Patagonix Gaming' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByText('Mate de calabaza curada')).not.toBeInTheDocument()
   })
 
   it('explica un id que no existe y vuelve al catálogo', () => {
@@ -199,7 +204,7 @@ describe('catálogo con Firestore mockeado', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'Volver al catálogo' }))
 
-    expect(screen.getByRole('heading', { name: 'Tienda Patagonix' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Patagonix Gaming' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Mate calabaza' })).toBeInTheDocument()
   })
 })

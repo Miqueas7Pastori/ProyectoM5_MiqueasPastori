@@ -11,6 +11,10 @@ function lineCents(item: CartItem): number {
   return Math.round(item.price * 100) * item.quantity
 }
 
+export function lineTotal(item: CartItem): number {
+  return lineCents(item) / 100
+}
+
 export function cartTotal(cart: Cart): number {
   const cents = cart.items.reduce((sum, item) => sum + lineCents(item), 0)
   return cents / 100
