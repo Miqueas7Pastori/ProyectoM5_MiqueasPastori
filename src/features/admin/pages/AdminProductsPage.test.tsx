@@ -96,16 +96,17 @@ describe('productos del panel', () => {
     renderPage()
 
     expect(screen.getByRole('heading', { name: 'Mate calabaza' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Mate calabaza' })).toHaveAttribute('src', mate.imageUrl)
     expect(screen.getByText(/15\.000/)).toBeInTheDocument()
-    expect(screen.getByText('Mates')).toBeInTheDocument()
-    expect(screen.getByText('Stock 4')).toBeInTheDocument()
-    expect(screen.getByText('Con imagen')).toBeInTheDocument()
+    expect(screen.getByText(/Mates/)).toBeInTheDocument()
+    expect(screen.getByText(/Stock 4/)).toBeInTheDocument()
+    expect(screen.getAllByText('Mate de calabaza curada').length).toBeGreaterThan(0)
 
     expect(screen.getByRole('heading', { name: 'Bombilla de acero' })).toBeInTheDocument()
     expect(screen.getByText(/8\.000/)).toBeInTheDocument()
-    expect(screen.getByText('Bombillas')).toBeInTheDocument()
-    expect(screen.getByText('Stock 0')).toBeInTheDocument()
-    expect(screen.getByText('Sin imagen')).toBeInTheDocument()
+    expect(screen.getByText(/Bombillas/)).toBeInTheDocument()
+    expect(screen.getByText(/Stock 0/)).toBeInTheDocument()
+    expect(screen.getByText('Sin foto')).toBeInTheDocument()
 
     expect(screen.getByRole('link', { name: 'Nuevo producto' })).toHaveAttribute('href', '/panel/productos/nuevo')
     expect(screen.getAllByRole('link', { name: 'Editar' })[0]).toHaveAttribute(

@@ -11,8 +11,26 @@ import { useAdminProducts } from '../hooks/useAdminProducts'
 import { toProductDeleteErrorMessage } from '../productErrors'
 import { deleteProduct } from '../services/productRepository'
 
-function imageLabel(imageUrl: string): string {
-  return imageUrl.trim() ? 'Con imagen' : 'Sin imagen'
+function ProductThumb({ name, imageUrl }: { name: string; imageUrl: string }) {
+  const [failed, setFailed] = useState(false)
+  const source = imageUrl.trim()
+
+  if (!source || failed) {
+    return (
+      <span className="flex h-24 w-32 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-xs text-muted">
+        Sin foto
+      </span>
+    )
+  }
+
+  return (
+    <img
+      alt={name}
+      className="h-24 w-32 shrink-0 rounded-xl object-cover"
+      onError={() => setFailed(true)}
+      src={source}
+    />
+  )
 }
 
 function readNotice(state: unknown): string | null {
@@ -34,13 +52,20 @@ type ProductRowProps = {
 }
 
 function ProductRow({ product, confirming, deleting, onAsk, onCancel, onConfirm }: ProductRowProps) {
+  const description = product.description.trim() ? product.description : 'Sin descripción'
+
   return (
-    <Card as="li" className="flex flex-col gap-2 px-4 py-3">
-      <h2 className="text-lg font-semibold break-words">{product.name}</h2>
-      <p className="text-base text-ink">{formatPrice(product.price)}</p>
-      <p className="text-base text-muted">{product.category}</p>
-      <p className="text-base text-muted">Stock {product.stock}</p>
-      <p className="text-base text-muted">{imageLabel(product.imageUrl)}</p>
+    <Card as="li" className="flex items-start gap-3 p-3">
+      <ProductThumb imageUrl={product.imageUrl} name={product.name} />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-lg font-semibold leading-tight break-words">{product.name}</h2>
+          <p className="shrink-0 text-lg font-semibold">{formatPrice(product.price)}</p>
+        </div>
+        <p className="text-sm text-muted">
+          {product.category} · Stock {product.stock}
+        </p>
+        <p className="line-clamp-2 text-sm leading-relaxed text-muted">{description}</p>
       {confirming ? (
         <div className="flex flex-col gap-2">
           <p className="text-base leading-relaxed text-ink">
@@ -73,6 +98,7 @@ function ProductRow({ product, confirming, deleting, onAsk, onCancel, onConfirm 
           </Button>
         </div>
       )}
+      </div>
     </Card>
   )
 }
