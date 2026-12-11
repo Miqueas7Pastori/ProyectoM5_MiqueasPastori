@@ -83,7 +83,7 @@ export function ProductDialog({ product, onClose }: { product: Product; onClose:
         >
           ×
         </button>
-        <ProductImage imageUrl={shown.imageUrl} name={shown.name} />
+        <ProductImage fit="contain" imageUrl={shown.imageUrl} name={shown.name} />
         <div className="flex flex-col gap-2 px-5 py-5">
           <p className="text-xs font-medium uppercase tracking-wide text-accent">{shown.category}</p>
           <h2 className="pr-10 text-3xl font-semibold tracking-tight break-words" id={titleId}>
