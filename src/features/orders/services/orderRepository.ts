@@ -1,7 +1,7 @@
 import { addDoc, collection, updateDoc } from 'firebase/firestore'
 import { documentRef, firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
 import type { OrderStatus } from '../../../types'
-import type { NewOrder } from '../buildOrder'
+import { toFirestoreOrder, type NewOrder } from '../buildOrder'
 
 export async function createOrder(order: NewOrder): Promise<string> {
   if (firebaseConfigError) {
@@ -9,7 +9,7 @@ export async function createOrder(order: NewOrder): Promise<string> {
   }
 
   const database = getFirestoreDb()
-  const created = await addDoc(collection(database, 'orders'), order)
+  const created = await addDoc(collection(database, 'orders'), toFirestoreOrder(order))
   return created.id
 }
 

@@ -9,7 +9,7 @@ function sectionClass({ isActive }: { isActive: boolean }) {
 }
 
 export function AdminLayout() {
-  const { logout } = useAuth()
+  const { user, logout } = useAuth()
 
   return (
     <div className="min-h-dvh bg-canvas text-ink">
@@ -17,7 +17,12 @@ export function AdminLayout() {
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-semibold tracking-[0.16em]">Panel de administración</p>
-            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+              {user?.email ? (
+                <p className="max-w-56 truncate text-sm text-muted" title={user.email}>
+                  {user.email}
+                </p>
+              ) : null}
               <ThemeToggle />
               <Link
                 className="inline-flex h-11 w-full items-center justify-center rounded-full border border-line px-4 text-sm font-medium sm:w-auto"

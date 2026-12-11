@@ -146,8 +146,17 @@ describe('flujo de compra', () => {
     expect(screen.getByText(/Total/)).toHaveTextContent(/15\.000/)
 
     fireEvent.click(screen.getByRole('link', { name: 'Revisar compra' }))
-    fireEvent.change(screen.getByLabelText('Nombre de quien recibe'), { target: { value: 'Ada' } })
-    fireEvent.change(screen.getByLabelText('Email o teléfono'), { target: { value: 'ada@patagonix.test' } })
+    fireEvent.change(screen.getByLabelText('Nombres'), { target: { value: 'Ada' } })
+    fireEvent.change(screen.getByLabelText('Apellidos'), { target: { value: 'Lovelace' } })
+    fireEvent.change(screen.getByLabelText('Teléfono'), { target: { value: '1155554444' } })
+    fireEvent.change(screen.getByLabelText('Provincia'), { target: { value: 'Neuquén' } })
+    fireEvent.change(screen.getByLabelText('Ciudad'), { target: { value: 'San Martín de los Andes' } })
+    fireEvent.change(screen.getByLabelText('Código postal'), { target: { value: '8370' } })
+    fireEvent.change(screen.getByLabelText('Dirección'), { target: { value: 'Ruta 234 100' } })
+    fireEvent.change(screen.getByLabelText('Número de tarjeta'), { target: { value: '4242424242424242' } })
+    fireEvent.change(screen.getByLabelText('Fecha de vencimiento'), { target: { value: '12/30' } })
+    fireEvent.change(screen.getByLabelText('Código de seguridad'), { target: { value: '123' } })
+    fireEvent.change(screen.getByLabelText('Nombre en la tarjeta'), { target: { value: 'Ada Lovelace' } })
 
     vi.useFakeTimers()
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar compra' }))
@@ -161,9 +170,17 @@ describe('flujo de compra', () => {
         userId: 'customer-1',
         status: 'pending',
         total: 15000,
-        items: [expect.objectContaining({ productId: 'mate-1', name: 'Mate calabaza', price: 15000, quantity: 1 })],
+        items: [expect.objectContaining({
+          productId: 'mate-1',
+          name: 'Mate calabaza',
+          price: 15000,
+          quantity: 1,
+          buyer: expect.objectContaining({ firstName: 'Ada', lastName: 'Lovelace', address: 'Ruta 234 100' }),
+        })],
       }),
     )
+    expect(addDoc.mock.calls[0][1]).not.toHaveProperty('buyer')
+    expect(JSON.stringify(addDoc.mock.calls[0][1])).not.toContain('4242')
     expect(screen.getByRole('status')).toHaveTextContent('Pago simulado. El pedido quedó pendiente.')
     expect(screen.getByText('El carrito quedó vacío.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }))

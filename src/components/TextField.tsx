@@ -9,7 +9,7 @@ type TextFieldProps = {
   error?: string
   type?: 'text' | 'email' | 'password' | 'search'
   autoComplete?: string
-  inputMode?: 'decimal' | 'numeric' | 'text' | 'email' | 'search'
+  inputMode?: 'decimal' | 'numeric' | 'text' | 'email' | 'search' | 'tel'
   placeholder?: string
   disabled?: boolean
 }

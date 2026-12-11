@@ -1,7 +1,7 @@
 import { FirebaseError } from 'firebase/app'
 import { collection, onSnapshot, query, type DocumentData, type Unsubscribe } from 'firebase/firestore'
 import { documentRef, firebaseConfigError, getFirestoreDb } from '../../../lib/firebase'
-import type { Order, OrderItem, OrderStatus } from '../../../types'
+import type { Order, OrderBuyer, OrderItem, OrderStatus } from '../../../types'
 import { adminOrdersQueryConstraints, ordersByDate, userOrdersQueryConstraints, type OrderStatusFilter } from '../orderQuery'
 
 const orderStatuses: OrderStatus[] = ['pending', 'processing', 'completed', 'cancelled']
@@ -28,11 +28,56 @@ function toOrderItem(value: unknown): OrderItem | null {
   }
 }
 
+function toBuyer(value: unknown): OrderBuyer | undefined {
+  if (!value || typeof value !== 'object') {
+    return undefined
+  }
+
+  const buyer = value as Record<string, unknown>
+  const text = (key: string) => (typeof buyer[key] === 'string' ? buyer[key] : '')
+  const parsed = {
+    firstName: text('firstName'),
+    lastName: text('lastName'),
+    email: text('email'),
+    phone: text('phone'),
+    province: text('province'),
+    city: text('city'),
+    postalCode: text('postalCode'),
+    address: text('address'),
+  }
+
+  if (!parsed.firstName && !parsed.lastName && !parsed.email) {
+    return undefined
+  }
+
+  return parsed
+}
+
+function buyerFromItems(items: unknown): OrderBuyer | undefined {
+  if (!Array.isArray(items)) {
+    return undefined
+  }
+
+  for (const item of items) {
+    if (!item || typeof item !== 'object') {
+      continue
+    }
+
+    const buyer = toBuyer((item as Record<string, unknown>).buyer)
+    if (buyer) {
+      return buyer
+    }
+  }
+
+  return undefined
+}
+
 export function toOrder(id: string, data: DocumentData): Order {
   const items = Array.isArray(data.items) ? data.items.flatMap((item) => {
     const orderItem = toOrderItem(item)
     return orderItem ? [orderItem] : []
   }) : []
+  const buyer = toBuyer(data.buyer) ?? buyerFromItems(data.items)
 
   return {
     id,
@@ -41,6 +86,7 @@ export function toOrder(id: string, data: DocumentData): Order {
     total: typeof data.total === 'number' ? data.total : 0,
     status: isOrderStatus(data.status) ? data.status : 'pending',
     createdAt: typeof data.createdAt === 'string' ? data.createdAt : '',
+    ...(buyer ? { buyer } : {}),
   }
 }
 

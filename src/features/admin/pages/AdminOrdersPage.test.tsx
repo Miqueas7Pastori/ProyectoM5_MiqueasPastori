@@ -124,4 +124,43 @@ describe('órdenes del panel', () => {
       expect(ordersApi.update).toHaveBeenLastCalledWith('ada-order', 'processing')
     })
   })
+
+  it('muestra quién compró, los productos y el resto del envío sin datos de tarjeta', () => {
+    const order: Order = {
+      ...adaOrder,
+      items: [{ productId: 'teclado-1', name: 'Teclado mecánico', price: 15000, quantity: 2 }],
+      buyer: {
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        email: 'ada@patagonix.test',
+        phone: '1155554444',
+        province: 'Neuquén',
+        city: 'San Martín de los Andes',
+        postalCode: '8370',
+        address: 'Ruta 234 100',
+      },
+    }
+    ordersApi.subscribe.mockImplementation((_status: string, onChange: (orders: Order[]) => void) => {
+      onChange([order])
+      return () => {}
+    })
+
+    renderPage()
+
+    const card = screen.getByRole('heading', { name: 'Ada Lovelace' }).closest('li')
+    expect(card).toHaveTextContent(formatOrderDate(order.createdAt))
+    expect(card).toHaveTextContent(/15\.000/)
+    expect(card).toHaveTextContent('Teclado mecánico × 2')
+    expect(card).not.toHaveTextContent('ada@patagonix.test')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Más información' }))
+
+    expect(card).toHaveTextContent('ada@patagonix.test')
+    expect(card).toHaveTextContent('1155554444')
+    expect(card).toHaveTextContent('Neuquén')
+    expect(card).toHaveTextContent('San Martín de los Andes')
+    expect(card).toHaveTextContent('8370')
+    expect(card).toHaveTextContent('Ruta 234 100')
+    expect(card).not.toHaveTextContent(/tarjeta|vencimiento|seguridad/i)
+  })
 })

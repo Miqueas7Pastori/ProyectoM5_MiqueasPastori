@@ -87,9 +87,19 @@ function renderCheckout(path: string | { pathname: string; state?: unknown } = '
   )
 }
 
-function fillRecipient() {
-  fireEvent.change(screen.getByLabelText('Nombre de quien recibe'), { target: { value: 'Ada' } })
-  fireEvent.change(screen.getByLabelText('Email o teléfono'), { target: { value: 'ada@patagonix.test' } })
+function fillCheckout() {
+  fireEvent.change(screen.getByLabelText('Nombres'), { target: { value: 'Ada' } })
+  fireEvent.change(screen.getByLabelText('Apellidos'), { target: { value: 'Lovelace' } })
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ada@patagonix.test' } })
+  fireEvent.change(screen.getByLabelText('Teléfono'), { target: { value: '1155554444' } })
+  fireEvent.change(screen.getByLabelText('Provincia'), { target: { value: 'Neuquén' } })
+  fireEvent.change(screen.getByLabelText('Ciudad'), { target: { value: 'San Martín de los Andes' } })
+  fireEvent.change(screen.getByLabelText('Código postal'), { target: { value: '8370' } })
+  fireEvent.change(screen.getByLabelText('Dirección'), { target: { value: 'Ruta 234 100' } })
+  fireEvent.change(screen.getByLabelText('Número de tarjeta'), { target: { value: '4242424242424242' } })
+  fireEvent.change(screen.getByLabelText('Fecha de vencimiento'), { target: { value: '12/30' } })
+  fireEvent.change(screen.getByLabelText('Código de seguridad'), { target: { value: '123' } })
+  fireEvent.change(screen.getByLabelText('Nombre en la tarjeta'), { target: { value: 'Ada Lovelace' } })
 }
 
 describe('revisión de la compra', () => {
@@ -124,7 +134,7 @@ describe('revisión de la compra', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No hay productos para confirmar.')
     expect(screen.getByRole('link', { name: 'Ir al catálogo' })).toHaveAttribute('href', '/')
     expect(screen.queryByRole('button', { name: 'Confirmar compra' })).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Nombre de quien recibe')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Nombres')).not.toBeInTheDocument()
   })
 
   it('muestra el resumen del carrito y valida el contacto', () => {
@@ -135,19 +145,18 @@ describe('revisión de la compra', () => {
 
     expect(screen.getByRole('heading', { name: 'Mate calabaza' })).toBeInTheDocument()
     expect(screen.getByText(/Total/)).toHaveTextContent(/15\.000/)
-    expect(screen.queryByLabelText(/tarjeta/i)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Número de tarjeta')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar compra' }))
 
-    expect(screen.getByText('Ingresá el nombre de quien recibe.')).toBeInTheDocument()
-    expect(screen.getByText('Ingresá un email o un teléfono.')).toBeInTheDocument()
+    expect(screen.getByText('Ingresá los nombres.')).toBeInTheDocument()
+    expect(screen.getByText('Ingresá el teléfono.')).toBeInTheDocument()
     expect(orders.create).not.toHaveBeenCalled()
 
-    fireEvent.change(screen.getByLabelText('Nombre de quien recibe'), { target: { value: 'Ada' } })
-    fireEvent.change(screen.getByLabelText('Email o teléfono'), { target: { value: 'hola' } })
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'hola' } })
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar compra' }))
 
-    expect(screen.getByText('El contacto tiene que ser un email o un teléfono.')).toBeInTheDocument()
+    expect(screen.getByText('El email no tiene un formato válido.')).toBeInTheDocument()
     expect(orders.create).not.toHaveBeenCalled()
     expect(screen.getByRole('heading', { name: 'Mate calabaza' })).toBeInTheDocument()
   })
@@ -157,7 +166,7 @@ describe('revisión de la compra', () => {
     auth.state.user = customer
     renderCheckout()
     fireEvent.click(screen.getByRole('button', { name: 'Sumar mate' }))
-    fillRecipient()
+    fillCheckout()
 
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar compra' }))
 
@@ -175,8 +184,20 @@ describe('revisión de la compra', () => {
         status: 'pending',
         total: 15000,
         items: [{ productId: 'mate-1', name: 'Mate calabaza', price: 15000, quantity: 1 }],
+        buyer: {
+          firstName: 'Ada',
+          lastName: 'Lovelace',
+          email: 'ada@patagonix.test',
+          phone: '1155554444',
+          province: 'Neuquén',
+          city: 'San Martín de los Andes',
+          postalCode: '8370',
+          address: 'Ruta 234 100',
+        },
       }),
     )
+    expect(JSON.stringify(orders.create.mock.calls[0][0])).not.toContain('4242')
+    expect(JSON.stringify(orders.create.mock.calls[0][0])).not.toContain('"123"')
     expect(screen.getByRole('status')).toHaveTextContent('Pago simulado. El pedido quedó pendiente.')
     expect(screen.getByText('El carrito quedó vacío.')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Mate calabaza' })).not.toBeInTheDocument()
@@ -189,7 +210,7 @@ describe('revisión de la compra', () => {
     auth.state.user = customer
     renderCheckout()
     fireEvent.click(screen.getByRole('button', { name: 'Sumar mate' }))
-    fillRecipient()
+    fillCheckout()
 
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar compra' }))
 

@@ -43,6 +43,17 @@ export interface OrderItem {
   quantity: number
 }
 
+export interface OrderBuyer {
+  firstName: string
+  lastName: string
+  email: string
+  phone: string
+  province: string
+  city: string
+  postalCode: string
+  address: string
+}
+
 export interface Order {
   id: string
   userId: string
@@ -50,4 +61,5 @@ export interface Order {
   total: number
   status: OrderStatus
   createdAt: string
+  buyer?: OrderBuyer
 }

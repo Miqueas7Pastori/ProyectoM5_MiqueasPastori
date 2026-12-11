@@ -23,6 +23,16 @@ function emptyMessage(status: OrderStatusFilter): string {
   return 'No hay órdenes en ese estado.'
 }
 
+function buyerName(order: Order): string {
+  const buyer = order.buyer
+  if (!buyer) {
+    return `Cliente ${order.userId}`
+  }
+
+  const name = `${buyer.firstName} ${buyer.lastName}`.trim()
+  return name || `Cliente ${order.userId}`
+}
+
 function OrderCard({
   order,
   saving,
@@ -32,12 +42,74 @@ function OrderCard({
   saving: boolean
   onChangeStatus: (status: OrderStatus) => void
 }) {
+  const [open, setOpen] = useState(false)
+  const buyer = order.buyer
+
   return (
     <Card as="li" className="flex flex-col gap-2 px-4 py-3">
-      <h2 className="break-all text-lg font-semibold">Cliente {order.userId}</h2>
+      <h2 className="break-words text-lg font-semibold">{buyerName(order)}</h2>
       <p className="text-base text-ink">{formatOrderDate(order.createdAt)}</p>
       <p className="text-base font-semibold text-ink">Total {formatPrice(order.total)}</p>
+      {order.items.length > 0 ? (
+        <ul className="flex flex-col gap-1 text-base text-ink">
+          {order.items.map((item) => (
+            <li key={item.productId}>
+              {item.name} × {item.quantity}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-base text-muted">Sin productos</p>
+      )}
       <p className="text-base text-muted">{orderStatusLabel(order.status)}</p>
+      <button
+        aria-expanded={open}
+        className="inline-flex h-11 w-fit items-center text-base font-medium text-accent"
+        onClick={() => setOpen((current) => !current)}
+        type="button"
+      >
+        Más información
+      </button>
+      {open ? (
+        buyer ? (
+          <dl className="grid gap-2 text-base sm:grid-cols-2">
+            <div>
+              <dt className="text-sm text-muted">Nombres</dt>
+              <dd>{buyer.firstName}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted">Apellidos</dt>
+              <dd>{buyer.lastName}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted">Email</dt>
+              <dd className="break-all">{buyer.email}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted">Teléfono</dt>
+              <dd>{buyer.phone}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted">Provincia</dt>
+              <dd>{buyer.province}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted">Ciudad</dt>
+              <dd>{buyer.city}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted">Código postal</dt>
+              <dd>{buyer.postalCode}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted">Dirección</dt>
+              <dd>{buyer.address}</dd>
+            </div>
+          </dl>
+        ) : (
+          <p className="text-base text-muted">Este pedido no tiene datos de envío.</p>
+        )
+      ) : null}
       <label className="flex min-w-0 flex-col gap-1 break-all text-sm font-medium text-muted" htmlFor={`order-status-${order.id}`}>
         Cambiar estado de {order.id}
         <select

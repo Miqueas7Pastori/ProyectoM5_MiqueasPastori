@@ -56,8 +56,35 @@ export function StoreHeader() {
             PATAGONIX
           </Link>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           {loading ? <p className="text-sm text-muted">Revisando sesión…</p> : null}
+          {!loading && !user ? (
+            <>
+              <Link className="inline-flex h-9 shrink-0 items-center px-2 text-sm font-medium text-ink" to="/login">
+                Iniciar sesión
+              </Link>
+              <Link
+                className="inline-flex h-9 shrink-0 items-center rounded-full bg-cta px-3 text-sm font-medium text-cta-ink"
+                to="/registro"
+              >
+                Crear cuenta
+              </Link>
+            </>
+          ) : null}
+          {!loading && user ? (
+            <>
+              <p className="max-w-32 truncate text-sm text-muted sm:max-w-56" title={user.email}>
+                {user.email}
+              </p>
+              <button
+                className="h-9 shrink-0 rounded-full border border-line px-3 text-sm font-medium text-ink"
+                onClick={() => void logout()}
+                type="button"
+              >
+                Cerrar sesión
+              </button>
+            </>
+          ) : null}
           <ThemeToggle />
         </div>
       </div>
