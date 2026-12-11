@@ -8,6 +8,7 @@ import { AdminOrdersPage } from './AdminOrdersPage'
 const ordersApi = vi.hoisted(() => ({
   subscribe: vi.fn(),
   update: vi.fn(),
+  remove: vi.fn(),
 }))
 
 vi.mock('../../orders/services/orderService', () => ({
@@ -20,6 +21,7 @@ vi.mock('../../orders/services/orderService', () => ({
 
 vi.mock('../../orders/services/orderRepository', () => ({
   updateOrderStatus: (orderId: string, status: OrderStatus) => ordersApi.update(orderId, status),
+  deleteOrder: (orderId: string) => ordersApi.remove(orderId),
 }))
 
 const adaOrder: Order = {
@@ -52,8 +54,10 @@ describe('órdenes del panel', () => {
   beforeEach(() => {
     ordersApi.subscribe.mockReset()
     ordersApi.update.mockReset()
+    ordersApi.remove.mockReset()
     ordersApi.subscribe.mockImplementation(() => () => {})
     ordersApi.update.mockResolvedValue(undefined)
+    ordersApi.remove.mockResolvedValue(undefined)
   })
 
   it('muestra la carga y el error sin tratarlos como lista vacía', () => {
@@ -162,5 +166,32 @@ describe('órdenes del panel', () => {
     expect(card).toHaveTextContent('8370')
     expect(card).toHaveTextContent('Ruta 234 100')
     expect(card).not.toHaveTextContent(/tarjeta|vencimiento|seguridad/i)
+  })
+
+  it('pide confirmación para eliminar y, si Firestore falla, deja la orden', async () => {
+    ordersApi.subscribe.mockImplementation((_status: string, onChange: (orders: Order[]) => void) => {
+      onChange([adaOrder])
+      return () => {}
+    })
+    ordersApi.remove.mockRejectedValueOnce(new Error('falló')).mockResolvedValue(undefined)
+
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+
+    expect(ordersApi.remove).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: 'Cliente ada' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos eliminar la orden.')
+    expect(screen.getByRole('heading', { name: 'Cliente ada' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, eliminar' }))
+
+    await waitFor(() => {
+      expect(ordersApi.remove).toHaveBeenLastCalledWith('ada-order')
+    })
   })
 })

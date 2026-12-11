@@ -19,3 +19,15 @@ export function toOrderStatusErrorMessage(error: unknown): string {
 
   return 'No pudimos cambiar el estado.'
 }
+
+export function toOrderDeleteErrorMessage(error: unknown): string {
+  if (error instanceof Error && error.message.includes('Firebase no está configurado')) {
+    return error.message
+  }
+
+  if (error instanceof FirebaseError && error.code === 'permission-denied') {
+    return 'No pudimos eliminar la orden. Solo administración puede borrarla.'
+  }
+
+  return 'No pudimos eliminar la orden.'
+}

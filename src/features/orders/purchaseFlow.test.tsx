@@ -83,6 +83,7 @@ vi.mock('firebase/firestore', () => ({
     return () => {}
   },
   setDoc: vi.fn(async () => undefined),
+  deleteDoc: vi.fn(async () => undefined),
 }))
 
 const mate: Product = {

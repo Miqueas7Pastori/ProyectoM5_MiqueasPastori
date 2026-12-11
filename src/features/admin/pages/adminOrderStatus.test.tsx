@@ -96,6 +96,7 @@ vi.mock('firebase/firestore', () => ({
   query: (_ref: unknown, ...constraints: Constraint[]) => ({ kind: 'query', constraints }),
   where: (field: string, _op: string, value: unknown) => ({ type: 'where', field, value }),
   updateDoc: (ref: { id: string }, data: Record<string, unknown>) => store.updateDoc(ref, data),
+  deleteDoc: vi.fn(async () => undefined),
   onSnapshot: (
     target: { constraints?: Constraint[] },
     onNext: (snapshot: { docs: Array<{ id: string; data: () => Record<string, unknown> }> }) => void,

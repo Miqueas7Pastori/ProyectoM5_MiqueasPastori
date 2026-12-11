@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button } from '../../../components/Button'
 import { Card } from '../../../components/Card'
 import { EmptyState } from '../../../components/EmptyState'
 import { ErrorMessage } from '../../../components/ErrorMessage'
@@ -8,10 +9,10 @@ import { formatPrice } from '../../catalog/components/formatPrice'
 import type { Order, OrderStatus } from '../../../types'
 import { formatOrderDate } from '../../orders/formatOrderDate'
 import { useAdminOrders } from '../../orders/hooks/useAdminOrders'
-import { toOrderStatusErrorMessage } from '../../orders/orderErrors'
+import { toOrderDeleteErrorMessage, toOrderStatusErrorMessage } from '../../orders/orderErrors'
 import { ALL_ORDER_STATUSES, type OrderStatusFilter } from '../../orders/orderQuery'
 import { orderStatusLabel, orderStatusOptions } from '../../orders/orderStatusLabel'
-import { updateOrderStatus } from '../../orders/services/orderRepository'
+import { deleteOrder, updateOrderStatus } from '../../orders/services/orderRepository'
 
 const selectClass = `${controlClass} w-full`
 
@@ -37,13 +38,33 @@ function OrderCard({
   order,
   saving,
   onChangeStatus,
+  onDelete,
 }: {
   order: Order
   saving: boolean
   onChangeStatus: (status: OrderStatus) => void
+  onDelete: () => Promise<void>
 }) {
   const [open, setOpen] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const buyer = order.buyer
+  const name = buyerName(order)
+
+  async function confirmDelete() {
+    setDeleting(true)
+    setDeleteError(null)
+
+    try {
+      await onDelete()
+      setConfirming(false)
+    } catch (caught) {
+      setDeleteError(toOrderDeleteErrorMessage(caught))
+    } finally {
+      setDeleting(false)
+    }
+  }
 
   return (
     <Card as="li" className="flex flex-col gap-2 px-4 py-3">
@@ -131,6 +152,31 @@ function OrderCard({
           ))}
         </select>
       </label>
+      {confirming ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-base leading-relaxed text-ink">
+            ¿Eliminar el pedido de {name}? Deja de verse en el panel y en el historial de quien compró.
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button
+              className="h-11 w-full rounded-lg bg-red-800 px-4 text-base font-medium text-white disabled:opacity-60 sm:w-auto"
+              disabled={deleting || saving}
+              onClick={() => void confirmDelete()}
+              type="button"
+            >
+              {deleting ? 'Eliminando…' : 'Sí, eliminar'}
+            </button>
+            <Button className="w-full px-4 sm:w-auto" disabled={deleting} onClick={() => setConfirming(false)} type="button" variant="secondary">
+              Cancelar
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button className="w-fit px-4" disabled={saving} onClick={() => setConfirming(true)} type="button" variant="secondary">
+          Eliminar
+        </Button>
+      )}
+      {deleteError ? <ErrorMessage>{deleteError}</ErrorMessage> : null}
     </Card>
   )
 }
@@ -183,6 +229,7 @@ export function AdminOrdersPage() {
             <OrderCard
               key={order.id}
               onChangeStatus={(next) => void changeStatus(order.id, next)}
+              onDelete={() => deleteOrder(order.id)}
               order={order}
               saving={savingId === order.id}
             />
