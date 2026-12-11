@@ -16,7 +16,7 @@ type FirebaseIdentity = {
   displayName: string | null
 }
 
-const addDoc = vi.hoisted(() => vi.fn(async () => ({ id: 'order-1' })))
+const addDoc = vi.hoisted(() => vi.fn(async (_collection: unknown, _order: unknown) => ({ id: 'order-1' })))
 
 const harness = vi.hoisted(() => {
   let listener: ((user: FirebaseIdentity | null) => void) | null = null
